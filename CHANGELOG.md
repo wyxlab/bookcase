@@ -6,6 +6,23 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- Page in English (now the default), Italian and Simplified Chinese, chosen
+  from the menu (🌐) and remembered on the device.
+- `GET /api/isbn/:isbn?lang=` names the book's language in the page's
+  language.
+
+### Changed
+
+- The ISBN lookup names languages in English by default (was Italian).
+
+### Fixed
+
+- The search button no longer wraps onto two lines with longer labels.
+
 ## [0.1.0] - 2026-12-07
 
 First tracked version.
@@ -29,5 +46,6 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/wyxlab/bookcase/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/wyxlab/bookcase/releases/tag/v0.1.0

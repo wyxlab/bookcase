@@ -5,7 +5,7 @@ import type { BookRepository } from './book.repository';
 import { BookCreateSchema, BookIdSchema, BookListQuerySchema, BookUpdateSchema } from './book.schema';
 import { CoverDownloadError, type CoverImage, detectImageType, downloadCover, MAX_COVER_BYTES } from './cover';
 import { normalizeIsbn } from './isbn';
-import { type IsbnLookup, IsbnLookupUnavailableError } from './isbn-lookup';
+import { DISPLAY_LANGUAGES, type IsbnLookup, IsbnLookupUnavailableError } from './isbn-lookup';
 
 export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<T> {
   const result = schema.safeParse(input);
@@ -127,7 +127,9 @@ export function isbnLookupRouter(lookup: IsbnLookup, requireEditor: RequestHandl
     }
     let result;
     try {
-      result = await lookup(isbn);
+      // ?lang= names the book's language in the page's language; English otherwise.
+      const lang = DISPLAY_LANGUAGES.find((l) => l === req.query.lang) ?? 'en';
+      result = await lookup(isbn, { displayLanguage: lang });
     } catch (err) {
       if (err instanceof IsbnLookupUnavailableError) throw new HttpError(502, 'lookup_unavailable', err.message);
       throw err;

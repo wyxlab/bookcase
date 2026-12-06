@@ -178,6 +178,12 @@ dialog.drawer::backdrop { background: var(--backdrop); }
 .drawer-item:hover { background: var(--surface-2); }
 .drawer-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
 .drawer-icon { width: 1.5rem; text-align: center; font-size: 1.1rem; }
+.drawer-lang { flex-direction: row; color: var(--text); cursor: default; }
+.drawer-lang select { flex: 1; min-height: 36px; padding: 0.3rem 0.5rem; font: inherit; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 .drawer-version { margin: 0.5rem 0.9rem 0; font-size: 0.78rem; color: var(--muted); }
 .drawer-user { display: flex; flex-direction: column; padding: 0.5rem 0.9rem 0.75rem; font-size: 0.9rem; overflow-wrap: anywhere; }
 
@@ -256,7 +262,9 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 
 .search-row { display: flex; gap: 0.5rem; }
 .search-row input { border-radius: 999px; padding-left: 1.1rem; }
-.search-row button { border-radius: 999px; }
+.search-row button { flex: none; border-radius: 999px; white-space: nowrap; }
+.search-row input { min-width: 0; }
+.pager button, .segmented button, .isbn-row button { white-space: nowrap; }
 .filters details {
   margin-top: 0.75rem;
   padding: 0 1rem;

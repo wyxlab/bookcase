@@ -42,7 +42,7 @@ function fetchReturning(answers: Record<string, unknown | Error>): typeof fetch 
 describe('createIsbnLookup', () => {
   it('merges both services, preferring Open Library and filling gaps from Google Books', async () => {
     const lookup = createIsbnLookup(fetchReturning({ [OPEN_LIBRARY]: openLibraryAnswer, [GOOGLE_BOOKS]: googleAnswer }));
-    expect(await lookup(ISBN)).toEqual({
+    expect(await lookup(ISBN, { displayLanguage: 'it' })).toEqual({
       isbn: ISBN,
       title: 'Il barone rampante',
       subtitle: 'Romanzo',
@@ -54,6 +54,12 @@ describe('createIsbnLookup', () => {
       coverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg',
       sources: ['Open Library', 'Google Books'],
     });
+  });
+
+  it('names the book’s language in the page language, English by default', async () => {
+    const lookup = createIsbnLookup(fetchReturning({ [OPEN_LIBRARY]: {}, [GOOGLE_BOOKS]: googleAnswer }));
+    expect((await lookup(ISBN))?.language).toBe('Italian');
+    expect((await lookup(ISBN, { displayLanguage: 'zh-CN' }))?.language).toBe('意大利语');
   });
 
   it('uses Google Books alone, with an https cover link', async () => {

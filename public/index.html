@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,42 +12,48 @@
   <script src="js/config.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
+<!-- Texts: English here; js/i18n.js swaps them (data-i18n = text, data-i18n-attr = attributes). -->
 <body>
   <header class="topbar">
-    <button type="button" class="icon-btn" id="menu-btn" aria-label="Apri il menu" aria-controls="drawer" aria-expanded="false">
+    <button type="button" class="icon-btn" id="menu-btn" aria-label="Open menu" data-i18n-attr="aria-label:menu.open" aria-controls="drawer" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <h1 id="page-title">Libri</h1>
+    <h1 id="page-title">Books</h1>
     <!-- Initial of the signed-in editor; opens the menu too. -->
     <button type="button" id="user-badge" class="user-badge" hidden></button>
   </header>
 
   <!-- Side menu (opens from the ☰ button, like in phone apps) -->
-  <dialog id="drawer" class="drawer" aria-label="Menu">
+  <dialog id="drawer" class="drawer" aria-label="Menu" data-i18n-attr="aria-label:menu.label">
     <div class="drawer-head">
       <img src="icons/icon.svg" alt="" width="40" height="40">
       <div>
         <div class="drawer-brand">Bookcase</div>
-        <div class="drawer-sub">La mia libreria</div>
+        <div class="drawer-sub" data-i18n="brand.sub">My library</div>
       </div>
     </div>
-    <nav class="drawer-nav" aria-label="Sezioni">
+    <nav class="drawer-nav" aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
       <button type="button" id="nav-list" class="drawer-item" aria-current="page">
-        <span class="drawer-icon" aria-hidden="true">📚</span> Libri
+        <span class="drawer-icon" aria-hidden="true">📚</span> <span data-i18n="nav.books">Books</span>
       </button>
       <!-- Shown only to signed-in accounts allowed to edit. -->
       <button type="button" id="nav-form" class="drawer-item" hidden>
-        <span class="drawer-icon" aria-hidden="true">＋</span> Aggiungi un libro
+        <span class="drawer-icon" aria-hidden="true">＋</span> <span data-i18n="nav.add">Add a book</span>
       </button>
     </nav>
     <div class="drawer-foot">
       <div id="drawer-user" class="drawer-user" hidden>
-        <span class="muted">Accesso come</span>
+        <span class="muted" data-i18n="user.signedInAs">Signed in as</span>
         <strong id="user-email"></strong>
       </div>
-      <button type="button" id="sign-in" class="drawer-item"><span class="drawer-icon" aria-hidden="true">🔑</span> Accedi</button>
-      <button type="button" id="sign-out" class="drawer-item" hidden><span class="drawer-icon" aria-hidden="true">↩</span> Esci</button>
-      <button type="button" id="open-settings" class="drawer-item"><span class="drawer-icon" aria-hidden="true">⚙</span> Server</button>
+      <button type="button" id="sign-in" class="drawer-item"><span class="drawer-icon" aria-hidden="true">🔑</span> <span data-i18n="signIn">Sign in</span></button>
+      <button type="button" id="sign-out" class="drawer-item" hidden><span class="drawer-icon" aria-hidden="true">↩</span> <span data-i18n="signOut">Sign out</span></button>
+      <button type="button" id="open-settings" class="drawer-item"><span class="drawer-icon" aria-hidden="true">⚙</span> <span data-i18n="server">Server</span></button>
+      <label class="drawer-item drawer-lang">
+        <span class="drawer-icon" aria-hidden="true">🌐</span>
+        <span class="sr-only" data-i18n="language">Language</span>
+        <select id="lang-select"></select>
+      </label>
       <p id="app-version" class="drawer-version"></p>
     </div>
   </dialog>
@@ -56,54 +62,54 @@
     <div id="banner" class="banner" role="alert" hidden></div>
 
     <section id="view-list">
-      <div class="segmented" role="group" aria-label="Visualizzazione">
-        <button type="button" id="mode-search-btn" aria-pressed="true">Cerca</button>
-        <button type="button" id="mode-all-btn" aria-pressed="false">Tutti i libri</button>
+      <div class="segmented" role="group" aria-label="View" data-i18n-attr="aria-label:mode.group">
+        <button type="button" id="mode-search-btn" aria-pressed="true" data-i18n="mode.search">Search</button>
+        <button type="button" id="mode-all-btn" aria-pressed="false" data-i18n="mode.all">All books</button>
       </div>
 
       <!-- Search and filters, paged -->
       <div id="mode-search">
         <form id="filters" class="filters" autocomplete="off">
           <div class="search-row">
-            <input type="search" name="q" placeholder="Cerca titolo, autore, editore…" aria-label="Cerca">
-            <button type="submit" class="primary">Cerca</button>
+            <input type="search" name="q" placeholder="Search title, author, publisher…" aria-label="Search" data-i18n-attr="placeholder:search.placeholder, aria-label:search.label">
+            <button type="submit" class="primary" data-i18n="search.submit">Search</button>
           </div>
           <details>
-            <summary>Filtri e ordinamento</summary>
+            <summary data-i18n="filters.summary">Filters and sorting</summary>
             <div class="grid">
-              <label>Autore <input name="author"></label>
-              <label>Genere <input name="genre"></label>
-              <label>Lingua <input name="language"></label>
-              <label>Posizione <input name="location"></label>
-              <label>Editore <input name="publisher"></label>
+              <label><span data-i18n="field.author">Author</span> <input name="author"></label>
+              <label><span data-i18n="field.genre">Genre</span> <input name="genre"></label>
+              <label><span data-i18n="field.language">Language</span> <input name="language"></label>
+              <label><span data-i18n="field.location">Location</span> <input name="location"></label>
+              <label><span data-i18n="field.publisher">Publisher</span> <input name="publisher"></label>
               <label>ISBN <input name="isbn" inputmode="numeric"></label>
-              <label>Anno da <input name="yearFrom" type="number" inputmode="numeric"></label>
-              <label>Anno a <input name="yearTo" type="number" inputmode="numeric"></label>
-              <label>Ordina per
+              <label><span data-i18n="filters.yearFrom">Year from</span> <input name="yearFrom" type="number" inputmode="numeric"></label>
+              <label><span data-i18n="filters.yearTo">Year to</span> <input name="yearTo" type="number" inputmode="numeric"></label>
+              <label><span data-i18n="filters.sortBy">Sort by</span>
                 <select name="sort">
-                  <option value="title">Titolo</option>
-                  <option value="author">Autore</option>
-                  <option value="year">Anno</option>
-                  <option value="createdAt">Data inserimento</option>
+                  <option value="title" data-i18n="field.title">Title</option>
+                  <option value="author" data-i18n="field.author">Author</option>
+                  <option value="year" data-i18n="field.year">Year</option>
+                  <option value="createdAt" data-i18n="filters.dateAdded">Date added</option>
                 </select>
               </label>
-              <label>Verso
+              <label><span data-i18n="filters.order">Order</span>
                 <select name="order">
-                  <option value="asc">Crescente</option>
-                  <option value="desc">Decrescente</option>
+                  <option value="asc" data-i18n="filters.asc">Ascending</option>
+                  <option value="desc" data-i18n="filters.desc">Descending</option>
                 </select>
               </label>
             </div>
-            <button type="reset" class="link-btn">Azzera filtri</button>
+            <button type="reset" class="link-btn" data-i18n="filters.reset">Clear filters</button>
           </details>
         </form>
 
         <p id="result-count" class="muted" aria-live="polite"></p>
         <ul id="book-list" class="book-list"></ul>
         <div class="pager">
-          <button type="button" id="prev-page">‹ Precedenti</button>
+          <button type="button" id="prev-page" data-i18n="pager.prev">‹ Previous</button>
           <span id="page-info" class="muted"></span>
-          <button type="button" id="next-page">Successivi ›</button>
+          <button type="button" id="next-page" data-i18n="pager.next">Next ›</button>
         </div>
       </div>
 
@@ -111,16 +117,16 @@
       <div id="mode-all" hidden>
         <div class="all-head">
           <p id="all-count" class="muted" aria-live="polite"></p>
-          <div class="view-toggle" role="group" aria-label="Mostra come">
-            <button type="button" id="all-as-list" aria-pressed="true" title="Elenco" aria-label="Elenco">
+          <div class="view-toggle" role="group" aria-label="Show as" data-i18n-attr="aria-label:all.showAs">
+            <button type="button" id="all-as-list" aria-pressed="true" title="List" aria-label="List" data-i18n-attr="title:all.asList, aria-label:all.asList">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
-            <button type="button" id="all-as-grid" aria-pressed="false" title="Copertine" aria-label="Copertine">
+            <button type="button" id="all-as-grid" aria-pressed="false" title="Covers" aria-label="Covers" data-i18n-attr="title:all.asGrid, aria-label:all.asGrid">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v7H4zM14 14h6v7h-6z" fill="currentColor"/></svg>
             </button>
           </div>
         </div>
-        <nav id="letter-index" class="letter-index" aria-label="Indice alfabetico"></nav>
+        <nav id="letter-index" class="letter-index" aria-label="Alphabetical index" data-i18n-attr="aria-label:all.index"></nav>
         <div id="all-books"></div>
       </div>
     </section>
@@ -128,49 +134,49 @@
     <!-- Insert / edit form (editors only) -->
     <section id="view-form" hidden>
       <form id="book-form" class="book-form" novalidate>
-        <h2 id="form-title">Nuovo libro</h2>
-        <label class="full">Titolo *
+        <h2 id="form-title">New book</h2>
+        <label class="full"><span data-i18n="form.titleRequired">Title *</span>
           <input name="title" required maxlength="500">
         </label>
-        <label class="full">Sottotitolo <input name="subtitle" maxlength="500"></label>
-        <label class="full">Autori <small>(uno per riga)</small>
+        <label class="full"><span data-i18n="field.subtitle">Subtitle</span> <input name="subtitle" maxlength="500"></label>
+        <label class="full"><span><span data-i18n="field.authors">Authors</span> <small data-i18n="form.authorsHint">(one per line)</small></span>
           <textarea name="authors" rows="2"></textarea>
         </label>
         <div class="full isbn-row">
           <label>ISBN <input name="isbn" inputmode="numeric" placeholder="978…"></label>
-          <button type="button" id="lookup-isbn">Cerca online</button>
+          <button type="button" id="lookup-isbn" data-i18n="form.lookup">Look up online</button>
         </div>
         <p id="lookup-status" class="full muted lookup-status" aria-live="polite" hidden></p>
-        <label>Editore <input name="publisher" maxlength="300"></label>
-        <label>Anno di pubblicazione <input name="publicationYear" type="number" inputmode="numeric"></label>
-        <label>Edizione <input name="edition" maxlength="100"></label>
-        <label>Lingua <input name="language" maxlength="50" placeholder="italiano"></label>
-        <label>Genere <input name="genre" maxlength="100"></label>
-        <label>Pagine <input name="pageCount" type="number" min="1" inputmode="numeric"></label>
-        <label>Posizione <input name="location" maxlength="200" placeholder="Soggiorno, scaffale 3"></label>
-        <label class="full">Note <textarea name="notes" rows="3" maxlength="5000"></textarea></label>
+        <label><span data-i18n="field.publisher">Publisher</span> <input name="publisher" maxlength="300"></label>
+        <label><span data-i18n="field.publicationYear">Year published</span> <input name="publicationYear" type="number" inputmode="numeric"></label>
+        <label><span data-i18n="field.edition">Edition</span> <input name="edition" maxlength="100"></label>
+        <label><span data-i18n="field.language">Language</span> <input name="language" maxlength="50" placeholder="English" data-i18n-attr="placeholder:form.languagePlaceholder"></label>
+        <label><span data-i18n="field.genre">Genre</span> <input name="genre" maxlength="100"></label>
+        <label><span data-i18n="field.pageCount">Pages</span> <input name="pageCount" type="number" min="1" inputmode="numeric"></label>
+        <label><span data-i18n="field.location">Location</span> <input name="location" maxlength="200" placeholder="Living room, shelf 3" data-i18n-attr="placeholder:form.locationPlaceholder"></label>
+        <label class="full"><span data-i18n="field.notes">Notes</span> <textarea name="notes" rows="3" maxlength="5000"></textarea></label>
         <fieldset class="full cover-field">
-          <legend>Copertina</legend>
+          <legend data-i18n="cover.legend">Cover</legend>
           <div class="cover-editor">
             <div class="cover-preview" id="cover-preview">
-              <img id="cover-preview-img" alt="Anteprima copertina" hidden>
-              <span id="cover-preview-empty" class="muted">Nessuna foto</span>
+              <img id="cover-preview-img" alt="Cover preview" data-i18n-attr="alt:cover.previewAlt" hidden>
+              <span id="cover-preview-empty" class="muted" data-i18n="cover.none">No photo</span>
             </div>
             <div class="cover-actions">
               <label class="file-btn">
-                Scegli foto
+                <span data-i18n="cover.choose">Choose photo</span>
                 <input type="file" id="cover-file" accept="image/*">
               </label>
-              <button type="button" id="cover-use-found" hidden>Usa copertina trovata</button>
-              <button type="button" id="cover-remove" hidden>Rimuovi foto</button>
+              <button type="button" id="cover-use-found" hidden data-i18n="cover.useFound">Use the cover found</button>
+              <button type="button" id="cover-remove" hidden data-i18n="cover.remove">Remove photo</button>
               <small id="cover-note" class="muted"></small>
             </div>
           </div>
         </fieldset>
         <ul id="form-errors" class="form-errors" hidden></ul>
         <div class="actions full">
-          <button type="button" id="cancel-edit" hidden>Annulla</button>
-          <button type="submit" class="primary" id="save-book">Salva</button>
+          <button type="button" id="cancel-edit" hidden data-i18n="form.cancel">Cancel</button>
+          <button type="submit" class="primary" id="save-book" data-i18n="form.save">Save</button>
         </div>
       </form>
     </section>
@@ -184,47 +190,47 @@
       <p id="detail-subtitle" class="muted"></p>
       <dl id="detail-fields" class="details"></dl>
       <div class="actions">
-        <button type="button" id="delete-book" class="danger editor-only" hidden>Elimina</button>
-        <button type="button" id="edit-book" class="editor-only" hidden>Modifica</button>
-        <button type="button" class="primary" data-close>Chiudi</button>
+        <button type="button" id="delete-book" class="danger editor-only" hidden data-i18n="detail.delete">Delete</button>
+        <button type="button" id="edit-book" class="editor-only" hidden data-i18n="detail.edit">Edit</button>
+        <button type="button" class="primary" data-close data-i18n="close">Close</button>
       </div>
     </article>
   </dialog>
 
   <!-- Delete confirmation -->
   <dialog id="confirm-dialog">
-    <h2>Eliminare il libro?</h2>
+    <h2 data-i18n="confirm.title">Delete this book?</h2>
     <p id="confirm-message"></p>
-    <p class="muted">L'operazione non si può annullare.</p>
+    <p class="muted" data-i18n="confirm.irreversible">This can't be undone.</p>
     <div class="actions">
-      <button type="button" id="confirm-cancel">Annulla</button>
-      <button type="button" id="confirm-ok" class="danger-solid">Elimina</button>
+      <button type="button" id="confirm-cancel" data-i18n="confirm.cancel">Cancel</button>
+      <button type="button" id="confirm-ok" class="danger-solid" data-i18n="confirm.ok">Delete</button>
     </div>
   </dialog>
 
   <!-- Google sign-in -->
   <dialog id="signin-dialog">
-    <h2>Accedi</h2>
-    <p class="muted">Chiunque può consultare la libreria. Per aggiungere, modificare o eliminare libri accedi con un account Google autorizzato.</p>
+    <h2 data-i18n="signin.title">Sign in</h2>
+    <p class="muted" data-i18n="signin.intro">Anyone can browse the library. To add, edit or delete books, sign in with an authorised Google account.</p>
     <div id="google-button" class="google-button"></div>
     <p id="signin-status" class="muted" aria-live="polite"></p>
     <div class="actions">
-      <button type="button" data-close>Chiudi</button>
+      <button type="button" data-close data-i18n="close">Close</button>
     </div>
   </dialog>
 
   <!-- Server address (needed in the Android app) -->
   <dialog id="settings-dialog">
     <form id="settings-form" method="dialog">
-      <h2>Server</h2>
-      <label class="full">Indirizzo del server
+      <h2 data-i18n="settings.title">Server</h2>
+      <label class="full"><span data-i18n="settings.address">Server address</span>
         <input name="apiBaseUrl" type="url" placeholder="http://192.168.1.10:3000">
       </label>
-      <p class="muted">Lascia vuoto se la pagina è servita dallo stesso server dell'API.</p>
+      <p class="muted" data-i18n="settings.hint">Leave empty if this page comes from the same server as the API.</p>
       <p id="settings-status" class="muted" aria-live="polite"></p>
       <div class="actions">
-        <button type="button" id="test-server">Prova connessione</button>
-        <button type="submit" class="primary">Salva</button>
+        <button type="button" id="test-server" data-i18n="settings.test">Test connection</button>
+        <button type="submit" class="primary" data-i18n="settings.save">Save</button>
       </div>
     </form>
   </dialog>

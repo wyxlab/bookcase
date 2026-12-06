@@ -1,5 +1,5 @@
 /**
- * Looks up a book's details by ISBN in two free public services (no API key):
+ * Looks up a book's details by ISBN in two free public services:
  * Open Library (Internet Archive) and Google Books. Both are asked at once;
  * Open Library's answer wins where both have a value, Google Books fills gaps.
  */
@@ -19,7 +19,16 @@ export interface IsbnLookupResult {
   sources: string[];
 }
 
-export type IsbnLookup = (isbn13: string) => Promise<IsbnLookupResult | null>;
+/** Languages the page is shown in; the book's language is named in one of them. */
+export const DISPLAY_LANGUAGES = ['en', 'it', 'zh-CN'] as const;
+export type DisplayLanguage = (typeof DISPLAY_LANGUAGES)[number];
+
+export interface IsbnLookupOptions {
+  /** Language to name the book's language in: "Italian" (en), "italiano" (it), "意大利语" (zh-CN). Default en. */
+  displayLanguage?: DisplayLanguage;
+}
+
+export type IsbnLookup = (isbn13: string, options?: IsbnLookupOptions) => Promise<IsbnLookupResult | null>;
 
 export class IsbnLookupUnavailableError extends Error {}
 
@@ -35,11 +44,11 @@ const yearOf = (date: unknown) => {
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const positiveInt = (value: unknown) => (Number.isInteger(value) && (value as number) > 0 ? (value as number) : null);
 
-/** "it" -> "italiano", so it matches what is typed in the form. */
-function languageName(code: unknown): string | null {
+/** A language code as a name in the page's language: "it" -> "Italian", "italiano" or "意大利语". */
+function languageName(code: unknown, displayLanguage: DisplayLanguage): string | null {
   if (typeof code !== 'string' || !code) return null;
   try {
-    return new Intl.DisplayNames(['it'], { type: 'language' }).of(code) ?? code;
+    return new Intl.DisplayNames([displayLanguage], { type: 'language' }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -73,7 +82,12 @@ async function fromOpenLibrary(isbn: string, fetchFn: typeof fetch): Promise<Fou
   };
 }
 
-async function fromGoogleBooks(isbn: string, fetchFn: typeof fetch, apiKey?: string): Promise<Found | null> {
+async function fromGoogleBooks(
+  isbn: string,
+  fetchFn: typeof fetch,
+  displayLanguage: DisplayLanguage,
+  apiKey?: string,
+): Promise<Found | null> {
   // Without a key, Google Books shares one small daily quota among all callers.
   const key = apiKey ? `&key=${encodeURIComponent(apiKey)}` : '';
   const data = (await getJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}${key}`, fetchFn)) as any;
@@ -87,7 +101,7 @@ async function fromGoogleBooks(isbn: string, fetchFn: typeof fetch, apiKey?: str
     publisher: text(info.publisher),
     publicationYear: yearOf(info.publishedDate),
     pageCount: positiveInt(info.pageCount),
-    language: languageName(info.language),
+    language: languageName(info.language, displayLanguage),
     // Google gives http:// links with a page-curl effect; ask for https and a plain image.
     coverUrl: thumbnail ? thumbnail.replace(/^http:/, 'https:').replace(/&edge=curl/, '') : null,
   };
@@ -96,8 +110,11 @@ async function fromGoogleBooks(isbn: string, fetchFn: typeof fetch, apiKey?: str
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 export function createIsbnLookup(fetchFn: typeof fetch = fetch, googleBooksApiKey?: string): IsbnLookup {
-  return async (isbn) => {
-    const [ol, gb] = await Promise.allSettled([fromOpenLibrary(isbn, fetchFn), fromGoogleBooks(isbn, fetchFn, googleBooksApiKey)]);
+  return async (isbn, { displayLanguage = 'en' } = {}) => {
+    const [ol, gb] = await Promise.allSettled([
+      fromOpenLibrary(isbn, fetchFn),
+      fromGoogleBooks(isbn, fetchFn, displayLanguage, googleBooksApiKey),
+    ]);
     if (ol.status === 'rejected' && gb.status === 'rejected') {
       throw new IsbnLookupUnavailableError('Open Library and Google Books could not be reached');
     }

@@ -310,4 +310,18 @@ describe('GET /api/isbn/:isbn', () => {
   it('is for editors only', async () => {
     expect((await request(app).get('/api/isbn/9788804367543')).status).toBe(401);
   });
+
+  it('passes the page language on, English unless it is a supported one', async () => {
+    const asked: unknown[] = [];
+    const spy: IsbnLookup = async (isbn, options) => {
+      asked.push(options?.displayLanguage);
+      return fakeLookup(isbn);
+    };
+    const spyApp = createApp({ books: repo, auth: { verifyToken: fakeVerifier, allowedEmails: ['editor@example.com'] }, isbnLookup: spy });
+    for (const lang of ['zh-CN', 'it', 'fr', '']) {
+      await request(spyApp).get(`/api/isbn/9788804367543?lang=${lang}`).set(auth);
+    }
+    await request(spyApp).get('/api/isbn/9788804367543').set(auth);
+    expect(asked).toEqual(['zh-CN', 'it', 'en', 'en', 'en']);
+  });
 });

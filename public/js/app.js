@@ -1,31 +1,15 @@
 import { api, apiUrl, getApiBaseUrl, getToken, setApiBaseUrl, setToken, tokenExpiresAt } from './api.js';
+import { applyTranslations, getLocale, listText, LOCALES, setLocale, t } from './i18n.js';
 import { APP_VERSION } from './version.js';
 
 const PAGE_SIZE = 20;
 const $ = (id) => document.getElementById(id);
 
-const FIELD_LABELS = {
-  title: 'Titolo', subtitle: 'Sottotitolo', authors: 'Autori', isbn: 'ISBN', publisher: 'Editore',
-  publicationYear: 'Anno', edition: 'Edizione', language: 'Lingua', genre: 'Genere',
-  pageCount: 'Pagine', location: 'Posizione', notes: 'Note',
-};
 const TEXT_FIELDS = ['title', 'subtitle', 'isbn', 'publisher', 'edition', 'language', 'genre', 'location', 'notes'];
 const NUMBER_FIELDS = ['publicationYear', 'pageCount'];
+const fieldLabel = (field) => t(`field.${field}`);
 
-// Server error codes shown in Italian.
-const ERROR_MESSAGES = {
-  sign_in_required: 'Accedi con Google per modificare la libreria.',
-  invalid_token: 'La sessione è scaduta: accedi di nuovo.',
-  not_allowed: 'Questo account non è autorizzato a modificare la libreria.',
-  auth_not_configured: 'L\'accesso con Google non è configurato sul server.',
-  conflict: 'Un libro con questo ISBN è già nella libreria.',
-  isbn_not_found: 'Nessun libro con questo ISBN trovato su Open Library o Google Books.',
-  lookup_unavailable: 'Open Library e Google Books non rispondono: riprova più tardi.',
-  unsupported_image: 'Formato immagine non supportato: usa JPEG, PNG o WebP.',
-  cover_download_failed: 'Non è stato possibile scaricare la copertina trovata.',
-};
-
-const state = { offset: 0, mode: 'search', allLoaded: false, current: null, editingId: null };
+const state = { offset: 0, mode: 'search', allLoaded: false, current: null, editingId: null, serverVersion: null };
 const auth = { clientId: null, user: null, gis: null };
 
 // ---------- helpers ----------
@@ -49,8 +33,12 @@ function hideBanner() {
   $('banner').hidden = true;
 }
 
+/** A server error code in the page's language; the server's (English) message otherwise. */
 function errorText(err) {
-  return ERROR_MESSAGES[err.code] ?? err.message;
+  const key = `error.${err.code}`;
+  const text = t(key);
+  if (text !== key) return text;
+  return err.message || t('error.status', { status: err.status });
 }
 
 /** A failed change because of the sign-in: drop the session so the UI matches. */
@@ -71,10 +59,15 @@ function showView(name) {
     if (view === name) $(`nav-${view}`).setAttribute('aria-current', 'page');
     else $(`nav-${view}`).removeAttribute('aria-current');
   }
-  $('page-title').textContent =
-    name === 'list' ? 'Libri' : state.editingId !== null ? 'Modifica libro' : 'Aggiungi un libro';
+  updatePageTitle();
   window.scrollTo({ top: 0 });
   hideBanner();
+}
+
+function updatePageTitle() {
+  const key = !$('view-list').hidden ? 'title.books' : state.editingId !== null ? 'title.edit' : 'title.add';
+  $('page-title').textContent = t(key);
+  $('form-title').textContent = t(state.editingId !== null ? 'title.edit' : 'form.new');
 }
 
 function openDrawer() {
@@ -153,11 +146,11 @@ async function loadBooks() {
     const page = await api.listBooks({ ...currentFilters(), limit: PAGE_SIZE, offset: state.offset });
     list.replaceChildren(...page.items.map(renderBook));
     if (page.items.length === 0) {
-      list.append(el('li', { className: 'empty muted', textContent: 'Nessun libro trovato.' }));
+      list.append(el('li', { className: 'empty muted', textContent: t('list.empty') }));
     }
-    $('result-count').textContent = `${page.total} ${page.total === 1 ? 'libro' : 'libri'}`;
+    $('result-count').textContent = t('list.count', { n: page.total });
     const lastPage = Math.max(1, Math.ceil(page.total / PAGE_SIZE));
-    $('page-info').textContent = `Pagina ${Math.floor(state.offset / PAGE_SIZE) + 1} di ${lastPage}`;
+    $('page-info').textContent = t('pager.info', { page: Math.floor(state.offset / PAGE_SIZE) + 1, pages: lastPage });
     $('prev-page').disabled = state.offset === 0;
     $('next-page').disabled = state.offset + PAGE_SIZE >= page.total;
   } catch (err) {
@@ -281,7 +274,7 @@ function renderAllBooks() {
     }
     const letters = [...groups.keys()].sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
 
-    $('all-count').textContent = `${books.length} ${books.length === 1 ? 'libro' : 'libri'} in libreria`;
+    $('all-count').textContent = t('all.count', { n: books.length });
     $('letter-index').replaceChildren(
       ...letters.map((letter) => {
         const link = el('button', { type: 'button', textContent: letter });
@@ -299,7 +292,7 @@ function renderAllBooks() {
         }),
       );
       container.replaceChildren(el('ul', { className: 'cover-grid' }, ...cards));
-      if (books.length === 0) container.append(el('p', { className: 'empty muted', textContent: 'La libreria è vuota.' }));
+      if (books.length === 0) container.append(el('p', { className: 'empty muted', textContent: t('all.empty') }));
       return;
     }
     container.replaceChildren(
@@ -312,7 +305,7 @@ function renderAllBooks() {
         ),
       ),
     );
-    if (books.length === 0) container.append(el('p', { className: 'empty muted', textContent: 'La libreria è vuota.' }));
+    if (books.length === 0) container.append(el('p', { className: 'empty muted', textContent: t('all.empty') }));
   }
 }
 
@@ -349,20 +342,20 @@ function openDetails(book) {
   else cover.removeAttribute('src');
   $('detail-subtitle').textContent = book.subtitle ?? '';
   const rows = [
-    ['Autori', book.authors.join(', ')],
-    ['ISBN', book.isbn],
-    ['Editore', book.publisher],
-    ['Anno', book.publicationYear],
-    ['Edizione', book.edition],
-    ['Lingua', book.language],
-    ['Genere', book.genre],
-    ['Pagine', book.pageCount],
-    ['Posizione', book.location],
-    ['Note', book.notes],
-    ['Inserito il', new Date(book.createdAt).toLocaleDateString()],
+    ['authors', book.authors.join(', ')],
+    ['isbn', book.isbn],
+    ['publisher', book.publisher],
+    ['year', book.publicationYear],
+    ['edition', book.edition],
+    ['language', book.language],
+    ['genre', book.genre],
+    ['pageCount', book.pageCount],
+    ['location', book.location],
+    ['notes', book.notes],
+    ['createdAt', new Date(book.createdAt).toLocaleDateString(getLocale())],
   ].filter(([, value]) => value !== null && value !== undefined && value !== '');
   $('detail-fields').replaceChildren(
-    ...rows.flatMap(([label, value]) => [el('dt', { textContent: label }), el('dd', { textContent: String(value) })]),
+    ...rows.flatMap(([field, value]) => [el('dt', { textContent: fieldLabel(field) }), el('dd', { textContent: String(value) })]),
   );
   $('book-dialog').showModal();
 }
@@ -383,7 +376,7 @@ $('edit-book').addEventListener('click', () => {
 /** In-app confirmation (also works inside the Android app's WebView). */
 function confirmDelete(title) {
   const dialog = $('confirm-dialog');
-  $('confirm-message').textContent = `"${title}" verrà eliminato dalla libreria.`;
+  $('confirm-message').textContent = t('confirm.message', { title });
   return new Promise((resolve) => {
     const finish = (answer) => {
       dialog.close();
@@ -403,12 +396,12 @@ $('delete-book').addEventListener('click', async () => {
   try {
     await api.deleteBook(book.id);
     $('book-dialog').close();
-    showBanner(`"${book.title}" eliminato.`, 'success');
+    showBanner(t('banner.deleted', { title: book.title }), 'success');
     refreshLists();
   } catch (err) {
     $('book-dialog').close();
     handleAuthError(err);
-    showBanner(err.status === 404 ? 'Il libro era già stato eliminato.' : errorText(err));
+    showBanner(err.status === 404 ? t('banner.alreadyDeleted') : errorText(err));
     if (err.status === 404) refreshLists();
   }
 });
@@ -447,7 +440,7 @@ async function shrinkImage(file, maxSide = 1200) {
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new Error('Questa immagine non si può leggere: usa una foto JPEG, PNG o WebP.');
+    throw new Error(t('cover.unreadable'));
   }
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = Object.assign(document.createElement('canvas'), {
@@ -457,7 +450,7 @@ async function shrinkImage(file, maxSide = 1200) {
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Conversione non riuscita.'))), 'image/jpeg', 0.85),
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t('cover.convertFailed')))), 'image/jpeg', 0.85),
   );
 }
 
@@ -469,7 +462,7 @@ $('cover-file').addEventListener('change', async (event) => {
     if (cover.objectUrl) URL.revokeObjectURL(cover.objectUrl);
     cover.objectUrl = URL.createObjectURL(blob);
     cover.pending = { kind: 'file', blob };
-    showCoverPreview(cover.objectUrl, `Foto pronta (${Math.round(blob.size / 1024)} KB), salvata con il libro.`);
+    showCoverPreview(cover.objectUrl, t('cover.ready', { kb: Math.round(blob.size / 1024) }));
   } catch (err) {
     showCoverPreview(cover.currentUrl ? apiUrl(cover.currentUrl) : null, err.message);
   }
@@ -477,13 +470,13 @@ $('cover-file').addEventListener('change', async (event) => {
 
 $('cover-use-found').addEventListener('click', () => {
   cover.pending = { kind: 'url', url: cover.foundUrl };
-  showCoverPreview(cover.foundUrl, 'Copertina trovata online, salvata con il libro.');
+  showCoverPreview(cover.foundUrl, t('cover.foundNote'));
 });
 
 $('cover-remove').addEventListener('click', () => {
   cover.pending = cover.currentUrl ? { kind: 'remove' } : null;
   $('cover-file').value = '';
-  showCoverPreview(null, cover.currentUrl ? 'La foto verrà rimossa al salvataggio.' : '');
+  showCoverPreview(null, cover.currentUrl ? t('cover.willRemove') : '');
 });
 
 /** Applies the pending cover change to a saved book. */
@@ -502,46 +495,46 @@ $('lookup-isbn').addEventListener('click', async () => {
   const isbn = form.elements.isbn.value.trim();
   status.hidden = false;
   if (!isbn) {
-    status.textContent = 'Scrivi prima l\'ISBN (lo trovi sul retro del libro, sopra il codice a barre).';
+    status.textContent = t('lookup.needIsbn');
     return;
   }
   $('lookup-isbn').disabled = true;
-  status.textContent = 'Ricerca in corso…';
+  status.textContent = t('lookup.searching');
   try {
-    const found = await api.lookupIsbn(isbn);
+    const found = await api.lookupIsbn(isbn, getLocale());
     const filled = [];
     const skipped = [];
     const setField = (field, value) => {
       if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return;
       const input = form.elements[field];
       if (input.value.trim() !== '') {
-        skipped.push(FIELD_LABELS[field]);
+        skipped.push(fieldLabel(field));
         return;
       }
       input.value = Array.isArray(value) ? value.join('\n') : value;
-      filled.push(FIELD_LABELS[field]);
+      filled.push(fieldLabel(field));
     };
     for (const field of ['title', 'subtitle', 'authors', 'publisher', 'publicationYear', 'pageCount', 'language']) {
       setField(field, found[field]);
     }
-    let message = `Trovato su ${found.sources.join(' e ')}. `;
-    message += filled.length ? `Compilati: ${filled.join(', ')}.` : 'Nessun campo vuoto da compilare.';
-    if (skipped.length) message += ` Lasciati come li avevi scritti: ${skipped.join(', ')}.`;
+    const message = [t('lookup.foundOn', { sources: listText(found.sources) })];
+    message.push(filled.length ? t('lookup.filled', { fields: listText(filled) }) : t('lookup.nothingToFill'));
+    if (skipped.length) message.push(t('lookup.kept', { fields: listText(skipped) }));
     if (found.coverUrl) {
       cover.foundUrl = found.coverUrl;
       // Use the found cover right away if the book has no picture yet.
       if (!cover.pending && !cover.currentUrl) {
         cover.pending = { kind: 'url', url: found.coverUrl };
-        showCoverPreview(found.coverUrl, 'Copertina trovata online, salvata con il libro.');
+        showCoverPreview(found.coverUrl, t('cover.foundNote'));
       } else {
         showCoverPreview($('cover-preview-img').getAttribute('src'), $('cover-note').textContent);
       }
-      message += ' C\'è anche una copertina.';
+      message.push(t('lookup.hasCover'));
     }
-    status.textContent = message;
+    status.textContent = message.join(t('sentence.sep'));
   } catch (err) {
     handleAuthError(err);
-    status.textContent = err.details?.length ? 'ISBN non valido: controlla le cifre.' : errorText(err);
+    status.textContent = err.details?.length ? t('lookup.invalidIsbn') : errorText(err);
   } finally {
     $('lookup-isbn').disabled = false;
   }
@@ -550,7 +543,7 @@ $('lookup-isbn').addEventListener('click', async () => {
 function resetForm() {
   form.reset();
   state.editingId = null;
-  $('form-title').textContent = 'Nuovo libro';
+  updatePageTitle();
   $('cancel-edit').hidden = true;
   $('lookup-status').hidden = true;
   showFormErrors([]);
@@ -560,7 +553,7 @@ function resetForm() {
 function fillForm(book) {
   resetForm();
   state.editingId = book.id;
-  $('form-title').textContent = 'Modifica libro';
+  updatePageTitle();
   $('cancel-edit').hidden = false;
   for (const field of [...TEXT_FIELDS, ...NUMBER_FIELDS]) form.elements[field].value = book[field] ?? '';
   form.elements.authors.value = book.authors.join('\n');
@@ -583,6 +576,13 @@ function readForm(forUpdate) {
   return Object.fromEntries(Object.entries(book).filter(([, v]) => v !== undefined));
 }
 
+/** A field path from a server validation error, e.g. "publicationYear", as a label. */
+function detailLabel(path) {
+  const field = path.split('.')[0];
+  const label = fieldLabel(field);
+  return label === `field.${field}` ? path : label;
+}
+
 function showFormErrors(messages) {
   const list = $('form-errors');
   list.replaceChildren(...messages.map((m) => el('li', { textContent: m })));
@@ -593,7 +593,7 @@ form.addEventListener('submit', async (event) => {
   if (!canEditNow()) return event.preventDefault();
   event.preventDefault();
   if (form.elements.title.value.trim() === '') {
-    showFormErrors(['Il titolo è obbligatorio.']);
+    showFormErrors([t('form.titleMissing')]);
     form.elements.title.focus();
     return;
   }
@@ -607,7 +607,7 @@ form.addEventListener('submit', async (event) => {
   } catch (err) {
     handleAuthError(err);
     const messages = err.details?.length
-      ? err.details.map((d) => `${FIELD_LABELS[d.path.split('.')[0]] ?? d.path}: ${d.message}`)
+      ? err.details.map((d) => `${detailLabel(d.path)}: ${d.message}`)
       : [errorText(err)];
     showFormErrors(messages);
     $('save-book').disabled = false;
@@ -625,8 +625,8 @@ form.addEventListener('submit', async (event) => {
   $('save-book').disabled = false;
   resetForm();
   showView('list');
-  const done = editing ? `"${saved.title}" aggiornato.` : `"${saved.title}" aggiunto alla libreria.`;
-  if (coverProblem) showBanner(`${done} La copertina però non è stata salvata: ${coverProblem}`);
+  const done = t(editing ? 'banner.updated' : 'banner.added', { title: saved.title });
+  if (coverProblem) showBanner(t('banner.coverFailed', { done, problem: coverProblem }));
   else showBanner(done, 'success');
   refreshLists();
 });
@@ -652,7 +652,7 @@ function applyUser(user) {
   $('user-email').textContent = auth.user?.email ?? '';
   $('user-badge').hidden = !canEdit;
   $('user-badge').textContent = auth.user?.email?.charAt(0).toUpperCase() ?? '';
-  $('user-badge').title = auth.user ? `Accesso come ${auth.user.email}` : '';
+  $('user-badge').title = auth.user ? t('user.badgeTitle', { email: auth.user.email }) : '';
   $('sign-in').hidden = canEdit;
   $('sign-out').hidden = !canEdit;
   if (!canEdit && !$('view-form').hidden) {
@@ -672,7 +672,7 @@ function canEditNow() {
 function expireSession() {
   setToken(null);
   applyUser(null);
-  showBanner('La sessione è scaduta: per modificare la libreria accedi di nuovo dal menu ☰.');
+  showBanner(t('session.expired'));
 }
 
 // Hide the editor controls the moment the Google sign-in expires (about an hour).
@@ -698,7 +698,7 @@ function loadGoogleScript() {
     script.onload = () => resolve(window.google.accounts.id);
     script.onerror = () => {
       auth.gis = null;
-      reject(new Error('Impossibile caricare l\'accesso Google: controlla la connessione.'));
+      reject(new Error(t('signin.scriptFailed')));
     };
     document.head.append(script);
   });
@@ -708,18 +708,18 @@ function loadGoogleScript() {
 async function onGoogleCredential(response) {
   const status = $('signin-status');
   setToken(response.credential);
-  status.textContent = 'Verifica dell\'account…';
+  status.textContent = t('signin.checking');
   try {
     const user = await api.me();
     if (!user.canEdit) {
       setToken(null);
       applyUser(null);
-      status.textContent = `${user.email} non è autorizzato a modificare la libreria.`;
+      status.textContent = t('signin.notAllowed', { email: user.email });
       return;
     }
     applyUser(user);
     $('signin-dialog').close();
-    showBanner(`Accesso effettuato come ${user.email}.`, 'success');
+    showBanner(t('banner.signedIn', { email: user.email }), 'success');
   } catch (err) {
     setToken(null);
     applyUser(null);
@@ -737,18 +737,18 @@ async function openSignIn() {
   $('signin-dialog').showModal();
 
   if (!auth.clientId) {
-    status.textContent = ERROR_MESSAGES.auth_not_configured;
+    status.textContent = t('error.auth_not_configured');
     return;
   }
   if (isNativeApp()) {
     // Google does not allow its sign-in page inside an app's WebView.
-    status.textContent = 'Dall\'app Android l\'accesso non è ancora disponibile: per aggiungere libri usa il browser.';
+    status.textContent = t('signin.android');
     return;
   }
   try {
     const gis = await loadGoogleScript();
     gis.initialize({ client_id: auth.clientId, callback: onGoogleCredential, auto_select: false });
-    gis.renderButton(buttonBox, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'it' });
+    gis.renderButton(buttonBox, { theme: 'outline', size: 'large', text: 'signin_with', locale: LOCALES.find((l) => l.code === getLocale()).google });
   } catch (err) {
     status.textContent = err.message;
   }
@@ -759,14 +759,14 @@ $('sign-out').addEventListener('click', () => {
   setToken(null);
   window.google?.accounts?.id?.disableAutoSelect();
   applyUser(null);
-  showBanner('Disconnesso.', 'success');
+  showBanner(t('banner.signedOut'), 'success');
 });
 
 function showVersion(serverVersion) {
   // The page's own version; the server's too when it differs (e.g. an older
   // Android app talking to an updated server).
-  let text = `Versione ${APP_VERSION}`;
-  if (serverVersion && serverVersion !== APP_VERSION) text += ` · server ${serverVersion}`;
+  let text = t('version', { version: APP_VERSION });
+  if (serverVersion && serverVersion !== APP_VERSION) text += t('version.server', { version: serverVersion });
   $('app-version').textContent = text;
 }
 
@@ -775,6 +775,7 @@ async function initAuth() {
   try {
     const config = await api.config();
     auth.clientId = config.googleClientId;
+    state.serverVersion = config.version;
     showVersion(config.version);
   } catch {
     auth.clientId = null;
@@ -803,12 +804,12 @@ function openSettings() {
 $('test-server').addEventListener('click', async () => {
   const status = $('settings-status');
   const url = $('settings-form').elements.apiBaseUrl.value.trim().replace(/\/+$/, '');
-  status.textContent = 'Verifica in corso…';
+  status.textContent = t('settings.testing');
   try {
     await api.health(url);
-    status.textContent = '✓ Server raggiungibile.';
+    status.textContent = t('settings.ok');
   } catch (err) {
-    status.textContent = `✗ ${err.status === 503 ? 'Il server risponde ma il database non è raggiungibile.' : err.message}`;
+    status.textContent = `✗ ${err.status === 503 ? t('settings.dbDown') : errorText(err)}`;
   }
 });
 
@@ -820,6 +821,24 @@ $('settings-form').addEventListener('submit', () => {
   refreshLists();
 });
 
+// ---------- language ----------
+
+const langSelect = $('lang-select');
+langSelect.replaceChildren(...LOCALES.map(({ code, name }) => el('option', { value: code, textContent: name, lang: code })));
+langSelect.value = getLocale();
+langSelect.addEventListener('change', () => {
+  setLocale(langSelect.value); // translates the static page
+  // ...and redraw what the script wrote.
+  updatePageTitle();
+  showVersion(state.serverVersion);
+  applyUser(auth.user);
+  loadBooks();
+  renderAllBooks();
+  $('lookup-status').hidden = true;
+});
+
+applyTranslations();
+updatePageTitle();
 applyUser(null);
 initAuth();
 loadBooks();

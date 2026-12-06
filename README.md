@@ -48,7 +48,7 @@ my shelves.
 
 - **Reading is public**: anyone can list, search and open books, without signing in.
 - **Changes need a Google sign-in** from an account listed in `ALLOWED_EMAILS`:
-  adding (*Aggiungi un libro* in the menu), editing and deleting. Those
+  adding (*Add a book* in the menu), editing and deleting. Those
   controls appear only while one of those accounts is signed in, and disappear
   by themselves the moment the sign-in expires (about an hour). The server
   checks every change itself, so hiding them is not the protection.
@@ -89,7 +89,7 @@ All bodies are JSON. Errors look like
 | `GET` | `/api/books/:id/cover` | anyone | The cover picture (JPEG, PNG or WebP), or `404` |
 | `PUT` | `/api/books/:id/cover` | editor | Set the cover: send the image itself (`Content-Type: image/jpeg`, `image/png` or `image/webp`, max 2 MB) or JSON `{ "url": ... }` with a cover link from the ISBN lookup. Answers with the book |
 | `DELETE` | `/api/books/:id/cover` | editor | Remove the cover. `204` |
-| `GET` | `/api/isbn/:isbn` | editor | Book details found online for an ISBN (below); `404` if unknown |
+| `GET` | `/api/isbn/:isbn` | editor | Book details found online for an ISBN (below); `404` if unknown. `?lang=en` (default), `it` or `zh-CN` names the book's language in that language |
 | `GET` | `/api/health` | anyone | `200` if the database is reachable, `503` if not |
 
 "Editor" means `Authorization: Bearer <Google ID token>` of an account in
@@ -161,37 +161,61 @@ curl -X POST http://localhost:3000/api/books -H "Content-Type: application/json"
 
 ## Frontend
 
-`public/` holds the whole web app (labels in Italian), in a minimal white
-style (light surfaces, one blue accent, serif titles; light and dark mode
-follow the system). The colours are CSS variables at the top of
-`public/css/app.css`. It works as a normal web page at http://localhost:3000 and is laid out
-for phone screens too.
+`public/` holds the whole web app, in a minimal white style (light surfaces,
+one blue accent, serif titles; light and dark mode follow the system). The
+colours are CSS variables at the top of `public/css/app.css`. It works as a
+normal web page at http://localhost:3000 and is laid out for phone screens too.
 
-- **☰ menu** (top left, slides in like in phone apps): the sections, **Libri**
-  and (editors only) **Aggiungi un libro**, plus **Accedi** / **Esci** and the
-  **Server** address. A signed-in editor's initial shows top right.
-- **Libri** (everyone):
-  - *Cerca*: search, filters and sorting, 20 books per page.
-  - *Tutti i libri*: the whole catalogue A–Z with a letter index, as a list
+**Languages**: English (default), Italian and Simplified Chinese, picked with
+🌐 at the bottom of the ☰ menu and remembered on the device. See
+[Translations](#translations).
+
+- **☰ menu** (top left, slides in like in phone apps): the sections, **Books**
+  and (editors only) **Add a book**, plus **Sign in** / **Sign out**, the
+  **Server** address, the language and the version. A signed-in editor's
+  initial shows top right.
+- **Books** (everyone):
+  - *Search*: search, filters and sorting, 20 books per page.
+  - *All books*: the whole catalogue A–Z with a letter index, as a list
     (grouped by letter) or a grid of covers; books without a cover get a
     coloured placeholder. The list/grid choice is remembered on the device.
   - Tapping a book shows all its details.
-- **Accedi**: Google sign-in. For an allowed account, *Aggiungi un libro*
-  appears in the menu, and the book details get **Modifica** and **Elimina**
+- **Sign in**: Google sign-in. For an allowed account, *Add a book*
+  appears in the menu, and the book details get **Edit** and **Delete**
   (with a confirmation in the page).
-- **Aggiungi / Modifica**:
-  - **Cerca online** next to ISBN fills the empty fields from Open Library
+- **Add / Edit**:
+  - **Look up online** next to ISBN fills the empty fields from Open Library
     and Google Books (fields you already typed are left alone) and offers
-    the cover it found.
-  - **Copertina**: *Scegli foto* picks a picture (on a phone, the camera too);
-    it is shrunk to at most 1200 px as JPEG before upload. *Usa copertina
-    trovata* takes the cover from the lookup; *Rimuovi foto* removes it. The
+    the cover it found. The book's language comes back named in the page's
+    language ("Italian", "italiano", "意大利语").
+  - **Cover**: *Choose photo* picks a picture (on a phone, the camera too);
+    it is shrunk to at most 1200 px as JPEG before upload. *Use the cover
+    found* takes the cover from the lookup; *Remove photo* removes it. The
     picture is saved together with the book.
 - Covers show as thumbnails in the lists and large in the details.
 
 The page calls the API on the server it came from. To point it at another
 server, use the ⚙ button (saved in the browser), or change the default in
 `public/js/config.js`.
+
+### Translations
+
+All the page's texts are in [`public/js/i18n.js`](public/js/i18n.js), one
+block per language (`en`, `it`, `zh-CN`) with the same keys. `index.html` holds
+the English text and marks what to translate with `data-i18n="key"` (text) and
+`data-i18n-attr="placeholder:key, aria-label:key"` (attributes); the script
+uses `t('key', { name: value })`. A missing translation falls back to English.
+`npm test` checks that every language has every key, with the same
+`{placeholders}`, and that every key the page uses exists.
+
+To add a language: add a block to `MESSAGES` and an entry to `LOCALES` in
+`i18n.js`, and its code to `DISPLAY_LANGUAGES` in `src/books/isbn-lookup.ts`.
+
+Not translated: the server's own error messages (the page shows its own text
+for each error code, but form-validation details such as "Too big" come from
+the server in English) and book data itself (titles, genres, the language
+field as you typed it). In *All books*, titles that don't start with a Latin
+letter (e.g. Chinese ones) are listed under **#**.
 
 ## Android app
 
@@ -217,7 +241,7 @@ Notes:
 
 - **Sign-in does not work in the Android app yet.** Google refuses its sign-in
   page inside an app's WebView, so the app is read-only for now (it says so
-  when you tap *Accedi*); use the browser to add, edit or delete books. Enabling
+  when you tap *Sign in*); use the browser to add, edit or delete books. Enabling
   it needs a native Google sign-in plugin plus an *Android* OAuth client ID
   (added to `GOOGLE_CLIENT_ID` after the web one). The server already accepts
   those tokens.
@@ -256,7 +280,7 @@ migration is a MINOR change when `npm run migrate` applies it by itself.
   reports it in `GET /api/config`; the page carries its own copy in
   `public/js/version.js` (generated, don't edit it), so the Android app knows
   which version it was built from. The bottom of the ☰ menu shows
-  *Versione 0.1.0*, plus *server x.y.z* if the server's version differs.
+  *Version 0.1.0*, plus *server x.y.z* if the server's version differs.
 - **Every change** goes in [`CHANGELOG.md`](CHANGELOG.md) under *Unreleased*
   as you make it (Added / Changed / Fixed / Removed).
 - **To release**, with everything committed: move the *Unreleased* notes under

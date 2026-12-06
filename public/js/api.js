@@ -43,7 +43,8 @@ export function setToken(token) {
 
 export class ApiError extends Error {
   constructor(status, body) {
-    super(body?.error?.message ?? `Errore ${status}`);
+    // The page shows `code` in its own language (errorText in app.js); the message is the fallback.
+    super(body?.error?.message ?? `HTTP ${status}`);
     this.status = status;
     this.code = body?.error?.code;
     this.details = body?.error?.details ?? [];
@@ -71,7 +72,7 @@ async function request(path, { method = 'GET', body, blob, baseUrl = getApiBaseU
       body: blob ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch {
-    throw new ApiError(0, { error: { message: 'Server non raggiungibile. Controlla l\'indirizzo nelle impostazioni (⚙).' } });
+    throw new ApiError(0, { error: { code: 'unreachable', message: 'Server not reachable' } });
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => null);
@@ -87,7 +88,8 @@ export const api = {
   createBook: (book) => request('/books', { method: 'POST', body: book, auth: true }),
   updateBook: (id, patch) => request(`/books/${id}`, { method: 'PATCH', body: patch, auth: true }),
   deleteBook: (id) => request(`/books/${id}`, { method: 'DELETE', auth: true }),
-  lookupIsbn: (isbn) => request(`/isbn/${encodeURIComponent(isbn)}`, { auth: true }),
+  // lang: the page's language, for the name of the book's language ("Italian", "italiano", "意大利语").
+  lookupIsbn: (isbn, lang) => request(`/isbn/${encodeURIComponent(isbn)}?${new URLSearchParams({ lang })}`, { auth: true }),
   uploadCover: (id, blob) => request(`/books/${id}/cover`, { method: 'PUT', blob, auth: true }),
   coverFromUrl: (id, url) => request(`/books/${id}/cover`, { method: 'PUT', body: { url }, auth: true }),
   deleteCover: (id) => request(`/books/${id}/cover`, { method: 'DELETE', auth: true }),
