@@ -6,6 +6,17 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+### Added
+
+- Deployment to a small Linux server (`deploy/`): one-time setup (Node.js,
+  PostgreSQL, Caddy with automatic HTTPS, swap, daily database backups),
+  updates with automatic rollback, a systemd service, and `deploy.ps1` to run
+  them from Windows over SSH (or a few commands run on the server itself).
+- `HOST` setting to choose the address the server listens on (e.g. `127.0.0.1`
+  behind a reverse proxy).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
@@ -46,6 +57,7 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/wyxlab/bookcase/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/wyxlab/bookcase/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/wyxlab/bookcase/releases/tag/v0.1.0

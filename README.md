@@ -24,6 +24,8 @@ my shelves.
 2. Copy `.env.example` to `.env` and fill in the database settings (either
    `DATABASE_URL`, or `DATABASE_HOST`/`PORT`/`NAME`/`USER`/`PASSWORD`), plus
    `GOOGLE_CLIENT_ID` and `ALLOWED_EMAILS` (see [Sign-in](#sign-in-and-permissions)).
+   `PORT` (default 3000) and `HOST` (default: every network interface; set
+   `127.0.0.1` behind a reverse proxy) choose where the server listens.
 3. Install dependencies, create the tables, and start:
 
    ```sh
@@ -253,6 +255,91 @@ Notes:
   `android/app/src/main/AndroidManifest.xml`, and check that Windows Firewall
   lets port 3000 in.
 
+## Deploying to a server
+
+`deploy/` puts the app on a small Linux server (Ubuntu 22.04 or 24.04,
+e.g. an Azure B1s with 1 GB of RAM) behind HTTPS, driven from Windows with
+[`deploy/deploy.ps1`](deploy/deploy.ps1) over SSH:
+
+- [`setup.sh`](deploy/setup.sh), once: a 2 GB swap file, Node.js 24,
+  PostgreSQL, [Caddy](https://caddyserver.com/) (gets and renews the HTTPS
+  certificate from Let's Encrypt by itself), a `bookcase` system user, the
+  database with a random password, the settings file
+  `/etc/bookcase/bookcase.env` (readable only by root and the app), and a daily
+  database backup in `/var/backups/bookcase`, kept 14 days.
+- [`update.sh`](deploy/update.sh), on every deploy: unpacks the version into
+  `/opt/bookcase/releases/`, installs and builds it, updates the database,
+  switches `/opt/bookcase/current` to it and restarts the service
+  ([`bookcase.service`](deploy/bookcase.service)). If the new version doesn't
+  answer, the previous one is put back. The last 3 versions are kept.
+- The app listens only on `127.0.0.1:3000`; Caddy serves it on ports 80 and 443.
+
+### First time
+
+1. Create the VM: Ubuntu Server 24.04 (or 22.04), SSH key login (keep the `.pem` file),
+   inbound ports **22, 80 and 443** open. Give its public IP a DNS name (Azure:
+   *Public IP address → Configuration → DNS name label*), e.g.
+   `bookcase-me.italynorth.cloudapp.azure.com`, or point your own domain at it.
+2. Prepare the server. It asks for the web address, `GOOGLE_CLIENT_ID`,
+   `ALLOWED_EMAILS` and (optional) `GOOGLE_BOOKS_API_KEY`:
+
+   ```powershell
+   .\deploy\deploy.ps1 -Server bookcase-me.italynorth.cloudapp.azure.com -Key $HOME\Downloads\bookcase_key.pem -Setup
+   ```
+
+   (Add `-User name` if the VM's user isn't `azureuser`.)
+3. Deploy the app. Without `-Ref` it deploys the latest version tag (0.3.0 or
+   later; older versions predate these scripts):
+
+   ```powershell
+   .\deploy\deploy.ps1 -Server bookcase-me.italynorth.cloudapp.azure.com -Key $HOME\Downloads\bookcase_key.pem
+   ```
+
+4. In Google Cloud Console, add `https://bookcase-me.italynorth.cloudapp.azure.com`
+   to the OAuth client's **Authorized JavaScript origins** (otherwise sign-in
+   fails there). You can also restrict the Books API key to the server's IP
+   address (**Application restrictions → IP addresses**).
+5. Open `https://<your address>`. The first visit may take a few seconds while
+   Caddy gets the certificate.
+
+If `ssh` refuses the key because its permissions are too open, run once:
+`icacls <key.pem> /inheritance:r /grant:r "$($env:USERNAME):R"`.
+
+### From the server itself (e.g. PuTTY)
+
+The repository is public, so the server can also fetch a released version from
+GitHub by itself, without `deploy.ps1`.
+
+- Setup, once: copy `deploy/setup.sh` to the server, e.g.
+  `pscp -i <key.ppk> deploy\setup.sh azureuser@<address>:/tmp/setup.sh`, then
+  on the server run `sudo bash /tmp/setup.sh`.
+- Install or update a version (set `V` to the version to install):
+
+  ```sh
+  V=v0.3.0
+  rm -rf /tmp/bookcase-src && git clone --quiet --depth 1 --branch $V https://github.com/wyxlab/bookcase /tmp/bookcase-src
+  git -C /tmp/bookcase-src archive --format=tar.gz -o /tmp/bookcase-$V.tar.gz HEAD
+  sudo bash /tmp/bookcase-src/deploy/update.sh /tmp/bookcase-$V.tar.gz $V; rm -rf /tmp/bookcase-src
+  ```
+
+  The version has to be on GitHub first (`git push --follow-tags`).
+
+### Afterwards
+
+- **New version**: commit, release it (see [Versioning](#versioning):
+  `npm version minor`, `git push --follow-tags`), then run `deploy.ps1` again
+  without `-Ref`, or the commands above on the server. Only committed code is deployed (`git archive`).
+- **Backups**: `deploy.ps1 ... -Backup` downloads the newest daily dump to
+  `$HOME\bookcase-backups`. Backups on the VM don't survive losing the VM, so
+  download one now and then. Restore on the server with
+  `sudo -u postgres pg_restore --clean -d bookcase <file>.dump`.
+- **Logs and status** (on the server, `ssh -i <key.pem> azureuser@<address>`):
+  `journalctl -u bookcase -f`, `systemctl status bookcase`,
+  `journalctl -u caddy`.
+- **Settings**: edit `/etc/bookcase/bookcase.env` with `sudo nano`, then
+  `sudo systemctl restart bookcase`. Re-running `-Setup` keeps the existing
+  settings and only repeats the rest.
+
 ## Tests
 
 `npm test` runs the unit and HTTP tests (including sign-in and permission
@@ -300,6 +387,8 @@ migration is a MINOR change when `npm run migrate` applies it by itself.
 ## Project layout
 
 ```
+deploy/              server setup (setup.sh), updates (update.sh), systemd service,
+                     and deploy.ps1 to run them from Windows over SSH
 migrations/          SQL migrations, applied in name order
 public/              web frontend (also the Android app's content)
 scripts/             sync-version.mjs (copies the version to the page and Android)

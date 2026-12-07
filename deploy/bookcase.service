@@ -1,0 +1,33 @@
+# systemd service for bookcase; installed by deploy/update.sh.
+# Logs: journalctl -u bookcase    Status: systemctl status bookcase
+[Unit]
+Description=Bookcase book catalogue
+Wants=network-online.target postgresql.service
+After=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=bookcase
+Group=bookcase
+WorkingDirectory=/opt/bookcase/current
+EnvironmentFile=/etc/bookcase/bookcase.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=5
+
+# The app only reads its files and talks to PostgreSQL and the network.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

@@ -29,9 +29,9 @@ if (!env.GOOGLE_CLIENT_ID.length) {
   console.warn('ALLOWED_EMAILS is empty: nobody can add, edit or delete books.');
 }
 
-const server = app.listen(env.PORT, () => {
-  console.log(`Bookcase is listening at http://localhost:${env.PORT}`);
-});
+const onListening = () => console.log(`Bookcase is listening at http://${env.HOST ?? 'localhost'}:${env.PORT}`);
+// HOST unset: every interface, as Node does by default.
+const server = env.HOST ? app.listen(env.PORT, env.HOST, onListening) : app.listen(env.PORT, onListening);
 
 function shutdown() {
   server.close(() => {

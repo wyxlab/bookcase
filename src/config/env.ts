@@ -24,6 +24,8 @@ const EnvSchema = z
     DATABASE_PASSWORD: z.string().optional(),
 
     PORT: z.coerce.number().int().positive().default(3000),
+    // Address to listen on; all interfaces by default. 127.0.0.1 behind a reverse proxy.
+    HOST: z.string().optional(),
     // Comma-separated origins allowed to call the API from elsewhere.
     // Default: the Android app (Capacitor serves its pages from http://localhost).
     CORS_ORIGINS: commaList('http://localhost,https://localhost'),
