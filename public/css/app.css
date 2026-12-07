@@ -267,44 +267,62 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .banner.error { background: var(--error-bg); color: var(--error-text); }
 .banner.success { background: var(--success-bg); color: var(--success-text); }
 
-/* Cerca / Tutti i libri switch */
-.segmented {
+/* ---------- filter box: slim, above the list ---------- */
+
+.filter-box {
   display: flex;
-  padding: 4px;
-  margin-bottom: 1.25rem;
+  align-items: center;
+  height: 36px;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--surface-2);
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.segmented button {
+.filter-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.filter-icon { flex: none; margin-left: 0.8rem; color: var(--muted); }
+.filter-box input {
   flex: 1;
-  min-height: 40px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.5rem;
   border: none;
-  border-radius: 999px;
+  background: transparent;
+  font-size: 16px; /* below 16px iPhones zoom in */
+}
+.filter-box input:focus { border: none; box-shadow: none; }
+.filter-more {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin-right: 1px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
   background: transparent;
   color: var(--muted);
-  font-weight: 600;
 }
-.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow-sm); }
-
-/* ---------- search ---------- */
-
-.search-row { display: flex; gap: 0.5rem; }
-.search-row input { border-radius: 999px; padding-left: 1.1rem; }
-.search-row button { flex: none; border-radius: 999px; white-space: nowrap; }
-.search-row input { min-width: 0; }
-.pager button, .segmented button, .isbn-row button { white-space: nowrap; }
-.filters details {
-  margin-top: 0.75rem;
-  padding: 0 1rem;
+.filter-more:hover:not(:disabled), .filter-more[aria-expanded="true"] { background: var(--surface-2); color: var(--accent-strong); }
+/* A dot on the sliders while an extra filter or another order is set. */
+.filter-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.filters-more {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
 }
-.filters details[open] { padding-bottom: 0.5rem; }
-.filters summary { cursor: pointer; padding: 0.7rem 0; color: var(--accent-strong); font-weight: 600; }
+/* Two columns even on phones, with smaller fields, so the panel stays short. */
+.filters-more .grid { gap: 0.5rem 0.75rem; }
+.filters-more label { gap: 0.15rem; font-size: 0.8rem; }
+.filters-more input, .filters-more select { padding: 0.35rem 0.6rem; font-size: 16px; }
+.isbn-row button { white-space: nowrap; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin: 0.25rem 0 0.5rem; }
 
-#result-count, #all-count { margin: 1rem 0 0.5rem; font-size: 0.9rem; }
+#all-count { margin: 0.6rem 0 0.4rem; font-size: 0.9rem; }
 
 /* ---------- book lists ---------- */
 
@@ -339,7 +357,6 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .book-thumb.placeholder { display: grid; place-items: center; font-size: 1.3rem; opacity: 0.7; }
 .empty { padding: 2.5rem 0; text-align: center; }
 
-.pager { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 1.25rem; }
 
 /* Whole catalogue */
 .all-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -556,7 +573,7 @@ dialog p { margin: 0 0 0.75rem; }
 .google-button { display: flex; justify-content: center; min-height: 44px; margin: 1rem 0; }
 
 @media (max-width: 480px) {
-  .grid, .book-form { grid-template-columns: 1fr; }
+  .book-form { grid-template-columns: 1fr; }
   .details { grid-template-columns: 1fr; gap: 0.1rem; }
   .details dd { margin-bottom: 0.5rem; }
   .cover-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem 0.7rem; }

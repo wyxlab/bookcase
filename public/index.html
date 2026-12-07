@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1b1e23" media="(prefers-color-scheme: dark)">
-  <title>Bookcase</title>
+  <title>闲人书屋</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/app.css">
@@ -18,7 +18,7 @@
     <button type="button" class="icon-btn" id="menu-btn" aria-label="Open menu" data-i18n-attr="aria-label:menu.open" aria-controls="drawer" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <h1 id="page-title">Books</h1>
+    <h1 id="page-title" lang="zh-CN">闲人书屋</h1>
     <!-- Language: shows the short name; the real (invisible) list sits on top of it. -->
     <label class="lang-pick" data-i18n-attr="title:language">
       <span aria-hidden="true">🌐</span>
@@ -35,7 +35,7 @@
     <div class="drawer-head">
       <img src="icons/icon.svg" alt="" width="40" height="40">
       <div>
-        <div class="drawer-brand">Bookcase</div>
+        <div class="drawer-brand" lang="zh-CN">闲人书屋</div>
         <div class="drawer-sub" data-i18n="brand.sub">My library</div>
       </div>
     </div>
@@ -64,73 +64,58 @@
     <div id="banner" class="banner" role="alert" hidden></div>
 
     <section id="view-list">
-      <div class="segmented" role="group" aria-label="View" data-i18n-attr="aria-label:mode.group">
-        <button type="button" id="mode-search-btn" aria-pressed="true" data-i18n="mode.search">Search</button>
-        <button type="button" id="mode-all-btn" aria-pressed="false" data-i18n="mode.all">All books</button>
-      </div>
-
-      <!-- Search and filters, paged -->
-      <div id="mode-search">
-        <form id="filters" class="filters" autocomplete="off">
-          <div class="search-row">
-            <input type="search" name="q" placeholder="Search title, author, publisher…" aria-label="Search" data-i18n-attr="placeholder:search.placeholder, aria-label:search.label">
-            <button type="submit" class="primary" data-i18n="search.submit">Search</button>
+      <!-- The whole catalogue. The slim box narrows it as you type; the sliders button shows more filters. -->
+      <form id="filters" class="filter-bar" role="search" autocomplete="off">
+        <div class="filter-box">
+          <svg class="filter-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" name="q" enterkeyhint="search" placeholder="Filter by title, author…" aria-label="Filter books" data-i18n-attr="placeholder:filter.placeholder, aria-label:filter.label">
+          <button type="button" id="filters-toggle" class="filter-more" aria-expanded="false" aria-controls="filters-more" title="More filters" aria-label="More filters" data-i18n-attr="title:filter.more, aria-label:filter.more">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            <span id="filters-dot" class="filter-dot" hidden></span>
+          </button>
+        </div>
+        <div id="filters-more" class="filters-more" hidden>
+          <div class="grid">
+            <label><span data-i18n="field.author">Author</span> <input name="author"></label>
+            <label><span data-i18n="field.genre">Genre</span> <input name="genre"></label>
+            <label><span data-i18n="field.language">Language</span> <input name="language"></label>
+            <label><span data-i18n="field.location">Location</span> <input name="location"></label>
+            <label><span data-i18n="field.publisher">Publisher</span> <input name="publisher"></label>
+            <label>ISBN <input name="isbn" inputmode="numeric"></label>
+            <label><span data-i18n="filters.yearFrom">Year from</span> <input name="yearFrom" type="number" inputmode="numeric"></label>
+            <label><span data-i18n="filters.yearTo">Year to</span> <input name="yearTo" type="number" inputmode="numeric"></label>
+            <label><span data-i18n="filters.sortBy">Sort by</span>
+              <select name="sort">
+                <option value="title" data-i18n="field.title">Title</option>
+                <option value="author" data-i18n="field.author">Author</option>
+                <option value="year" data-i18n="field.year">Year</option>
+                <option value="createdAt" data-i18n="filters.dateAdded">Date added</option>
+              </select>
+            </label>
+            <label><span data-i18n="filters.order">Order</span>
+              <select name="order">
+                <option value="asc" data-i18n="filters.asc">Ascending</option>
+                <option value="desc" data-i18n="filters.desc">Descending</option>
+              </select>
+            </label>
           </div>
-          <details>
-            <summary data-i18n="filters.summary">Filters and sorting</summary>
-            <div class="grid">
-              <label><span data-i18n="field.author">Author</span> <input name="author"></label>
-              <label><span data-i18n="field.genre">Genre</span> <input name="genre"></label>
-              <label><span data-i18n="field.language">Language</span> <input name="language"></label>
-              <label><span data-i18n="field.location">Location</span> <input name="location"></label>
-              <label><span data-i18n="field.publisher">Publisher</span> <input name="publisher"></label>
-              <label>ISBN <input name="isbn" inputmode="numeric"></label>
-              <label><span data-i18n="filters.yearFrom">Year from</span> <input name="yearFrom" type="number" inputmode="numeric"></label>
-              <label><span data-i18n="filters.yearTo">Year to</span> <input name="yearTo" type="number" inputmode="numeric"></label>
-              <label><span data-i18n="filters.sortBy">Sort by</span>
-                <select name="sort">
-                  <option value="title" data-i18n="field.title">Title</option>
-                  <option value="author" data-i18n="field.author">Author</option>
-                  <option value="year" data-i18n="field.year">Year</option>
-                  <option value="createdAt" data-i18n="filters.dateAdded">Date added</option>
-                </select>
-              </label>
-              <label><span data-i18n="filters.order">Order</span>
-                <select name="order">
-                  <option value="asc" data-i18n="filters.asc">Ascending</option>
-                  <option value="desc" data-i18n="filters.desc">Descending</option>
-                </select>
-              </label>
-            </div>
-            <button type="reset" class="link-btn" data-i18n="filters.reset">Clear filters</button>
-          </details>
-        </form>
+          <button type="reset" class="link-btn" data-i18n="filters.reset">Clear filters</button>
+        </div>
+      </form>
 
-        <p id="result-count" class="muted" aria-live="polite"></p>
-        <ul id="book-list" class="book-list"></ul>
-        <div class="pager">
-          <button type="button" id="prev-page" data-i18n="pager.prev">‹ Previous</button>
-          <span id="page-info" class="muted"></span>
-          <button type="button" id="next-page" data-i18n="pager.next">Next ›</button>
+      <div class="all-head">
+        <p id="all-count" class="muted" aria-live="polite"></p>
+        <div class="view-toggle" role="group" aria-label="Show as" data-i18n-attr="aria-label:all.showAs">
+          <button type="button" id="all-as-list" aria-pressed="true" title="List" aria-label="List" data-i18n-attr="title:all.asList, aria-label:all.asList">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" id="all-as-grid" aria-pressed="false" title="Covers" aria-label="Covers" data-i18n-attr="title:all.asGrid, aria-label:all.asGrid">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v7H4zM14 14h6v7h-6z" fill="currentColor"/></svg>
+          </button>
         </div>
       </div>
-
-      <!-- The whole catalogue, A–Z -->
-      <div id="mode-all" hidden>
-        <div class="all-head">
-          <p id="all-count" class="muted" aria-live="polite"></p>
-          <div class="view-toggle" role="group" aria-label="Show as" data-i18n-attr="aria-label:all.showAs">
-            <button type="button" id="all-as-list" aria-pressed="true" title="List" aria-label="List" data-i18n-attr="title:all.asList, aria-label:all.asList">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </button>
-            <button type="button" id="all-as-grid" aria-pressed="false" title="Covers" aria-label="Covers" data-i18n-attr="title:all.asGrid, aria-label:all.asGrid">
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v7H4zM14 14h6v7h-6z" fill="currentColor"/></svg>
-            </button>
-          </div>
-        </div>
-        <nav id="letter-index" class="letter-index" aria-label="Alphabetical index" data-i18n-attr="aria-label:all.index"></nav>
-        <div id="all-books"></div>
-      </div>
+      <nav id="letter-index" class="letter-index" aria-label="Alphabetical index" data-i18n-attr="aria-label:all.index"></nav>
+      <div id="all-books"></div>
     </section>
 
     <!-- Insert / edit form (editors only) -->

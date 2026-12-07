@@ -6,6 +6,17 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-07
+
+### Changed
+
+- The app is called **闲人书屋**: browser tab, top bar on the books screen,
+  menu and installed-app name.
+- The books screen is now one list, the whole catalogue: the *Search* and
+  *All books* tabs and the paged search are gone. A slim filter box above the
+  list narrows it as you type; its sliders button opens the other filters and
+  the order.
+
 ## [0.4.0] - 2026-12-07
 
 ### Added
@@ -76,7 +87,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/wyxlab/bookcase/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/wyxlab/bookcase/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/wyxlab/bookcase/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/wyxlab/bookcase/compare/v0.1.0...v0.2.0

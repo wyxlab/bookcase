@@ -1,6 +1,7 @@
 {
-  "name": "Bookcase",
-  "short_name": "Bookcase",
+  "name": "闲人书屋",
+  "short_name": "闲人书屋",
+  "lang": "zh-CN",
   "description": "A catalogue of the books on my shelves",
   "start_url": "./",
   "display": "standalone",

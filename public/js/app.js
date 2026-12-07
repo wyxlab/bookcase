@@ -3,14 +3,15 @@ import { applyTranslations, getLocale, listText, LOCALES, setLocale, t } from '.
 import { canScan, scanIsbn } from './scanner.js';
 import { APP_VERSION } from './version.js';
 
-const PAGE_SIZE = 20;
 const $ = (id) => document.getElementById(id);
 
 const TEXT_FIELDS = ['title', 'subtitle', 'isbn', 'publisher', 'edition', 'language', 'genre', 'location', 'notes'];
 const NUMBER_FIELDS = ['publicationYear', 'pageCount'];
 const fieldLabel = (field) => t(`field.${field}`);
 
-const state = { offset: 0, mode: 'search', allLoaded: false, current: null, editingId: null, serverVersion: null };
+// The app's name, in every language; the top bar shows it on the books screen.
+const APP_NAME = '闲人书屋';
+const state = { allLoaded: false, current: null, editingId: null, serverVersion: null };
 const auth = { clientId: null, user: null, gis: null };
 
 // ---------- helpers ----------
@@ -66,8 +67,14 @@ function showView(name) {
 }
 
 function updatePageTitle() {
-  const key = !$('view-list').hidden ? 'title.books' : state.editingId !== null ? 'title.edit' : 'title.add';
-  $('page-title').textContent = t(key);
+  const title = $('page-title');
+  if (!$('view-list').hidden) {
+    title.textContent = APP_NAME;
+    title.lang = 'zh-CN';
+  } else {
+    title.textContent = t(state.editingId !== null ? 'title.edit' : 'title.add');
+    title.removeAttribute('lang');
+  }
   $('form-title').textContent = t(state.editingId !== null ? 'title.edit' : 'form.new');
 }
 
@@ -134,63 +141,6 @@ function renderBook(book) {
   button.addEventListener('click', () => openDetails(book));
   return el('li', {}, button);
 }
-
-// ---------- "Cerca": search and filters, paged ----------
-
-function currentFilters() {
-  const params = {};
-  for (const [key, value] of new FormData($('filters'))) {
-    if (String(value).trim() !== '') params[key] = String(value).trim();
-  }
-  return params;
-}
-
-async function loadBooks() {
-  const list = $('book-list');
-  list.setAttribute('aria-busy', 'true');
-  try {
-    const page = await api.listBooks({ ...currentFilters(), limit: PAGE_SIZE, offset: state.offset });
-    list.replaceChildren(...page.items.map(renderBook));
-    if (page.items.length === 0) {
-      list.append(el('li', { className: 'empty muted', textContent: t('list.empty') }));
-    }
-    $('result-count').textContent = t('list.count', { n: page.total });
-    const lastPage = Math.max(1, Math.ceil(page.total / PAGE_SIZE));
-    $('page-info').textContent = t('pager.info', { page: Math.floor(state.offset / PAGE_SIZE) + 1, pages: lastPage });
-    $('prev-page').disabled = state.offset === 0;
-    $('next-page').disabled = state.offset + PAGE_SIZE >= page.total;
-  } catch (err) {
-    showBanner(errorText(err));
-  } finally {
-    list.removeAttribute('aria-busy');
-  }
-}
-
-$('filters').addEventListener('submit', (event) => {
-  event.preventDefault();
-  state.offset = 0;
-  loadBooks();
-});
-$('filters').addEventListener('reset', () => {
-  setTimeout(() => {
-    state.offset = 0;
-    loadBooks();
-  });
-});
-for (const select of $('filters').querySelectorAll('select')) {
-  select.addEventListener('change', () => {
-    state.offset = 0;
-    loadBooks();
-  });
-}
-$('prev-page').addEventListener('click', () => {
-  state.offset = Math.max(0, state.offset - PAGE_SIZE);
-  loadBooks();
-});
-$('next-page').addEventListener('click', () => {
-  state.offset += PAGE_SIZE;
-  loadBooks();
-});
 
 // ---------- "Tutti i libri": the whole catalogue, A–Z ----------
 
@@ -267,73 +217,152 @@ async function loadAllBooks() {
   }
 }
 
+// ---- filter box: narrows the catalogue as you type, on the device ----
+
+/** For comparing text: lower case, accents removed ("Città" matches "citta"). */
+function fold(text) {
+  return String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+}
+
+const EXTRA_FILTERS = ['author', 'genre', 'language', 'location', 'publisher', 'isbn', 'yearFrom', 'yearTo'];
+
+function readFilters() {
+  const data = Object.fromEntries(new FormData($('filters')));
+  const year = (value) => (String(value ?? '').trim() === '' ? null : Number(value));
+  return {
+    words: fold(data.q).split(/\s+/).filter(Boolean),
+    author: fold(data.author),
+    genre: fold(data.genre),
+    language: fold(data.language),
+    location: fold(data.location),
+    publisher: fold(data.publisher),
+    isbn: String(data.isbn ?? '').replace(/[^0-9Xx]/g, '').toUpperCase(),
+    yearFrom: year(data.yearFrom),
+    yearTo: year(data.yearTo),
+    sort: data.sort || 'title',
+    order: data.order || 'asc',
+  };
+}
+
+/** Whether any filter is set (the box, or the extra ones). */
+function filtering(f) {
+  return f.words.length > 0 || EXTRA_FILTERS.some((key) => f[key] !== '' && f[key] !== null);
+}
+
+function matches(book, f) {
+  const has = (value, needle) => !needle || fold(value).includes(needle);
+  if (f.words.length) {
+    // Every word typed must appear somewhere: "calvino barone" finds Il barone rampante.
+    const text = fold(
+      [book.title, book.subtitle, ...book.authors, book.publisher, book.genre, book.location, book.notes, book.isbn]
+        .filter(Boolean)
+        .join('\n'),
+    );
+    if (!f.words.every((word) => text.includes(word))) return false;
+  }
+  if (f.author && !book.authors.some((a) => fold(a).includes(f.author))) return false;
+  if (!has(book.genre, f.genre) || !has(book.language, f.language)) return false;
+  if (!has(book.location, f.location) || !has(book.publisher, f.publisher)) return false;
+  if (f.isbn && !(book.isbn ?? '').includes(f.isbn)) return false;
+  if (f.yearFrom !== null && !(book.publicationYear >= f.yearFrom)) return false;
+  if (f.yearTo !== null && !(book.publicationYear <= f.yearTo)) return false;
+  return true;
+}
+
+/** Sorted copy; books without the sort value (no author, no year) go last either way. */
+function sortBooks(books, f) {
+  const collator = new Intl.Collator(getLocale(), { sensitivity: 'base', numeric: true });
+  const key = {
+    title: (b) => b.title,
+    author: (b) => b.authors[0] ?? null,
+    year: (b) => b.publicationYear,
+    createdAt: (b) => b.createdAt,
+  }[f.sort] ?? ((b) => b.title);
+  const direction = f.order === 'desc' ? -1 : 1;
+  return [...books].sort((a, b) => {
+    const x = key(a);
+    const y = key(b);
+    if (x === null || y === null) return x === y ? collator.compare(a.title, b.title) : x === null ? 1 : -1;
+    const order = typeof x === 'number' ? x - y : collator.compare(String(x), String(y));
+    return order * direction || collator.compare(a.title, b.title);
+  });
+}
+
 function renderAllBooks() {
   const container = $('all-books');
   if (!state.allLoaded) return; // not fetched yet
-  {
-    const books = state.allBooks;
-    const groups = new Map();
-    for (const book of books) {
-      const letter = indexLetter(book.title);
-      if (!groups.has(letter)) groups.set(letter, []);
-      groups.get(letter).push(book);
-    }
-    const letters = [...groups.keys()].sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
+  const f = readFilters();
+  $('filters-dot').hidden = !(EXTRA_FILTERS.some((key) => f[key] !== '' && f[key] !== null) || f.sort !== 'title' || f.order !== 'asc');
+  const total = state.allBooks.length;
+  const books = sortBooks(state.allBooks.filter((book) => matches(book, f)), f);
+  $('all-count').textContent = filtering(f) ? t('filter.count', { n: books.length, total }) : t('all.count', { n: total });
 
-    $('all-count').textContent = t('all.count', { n: books.length });
-    $('letter-index').replaceChildren(
-      ...letters.map((letter) => {
-        const link = el('button', { type: 'button', textContent: letter });
-        link.addEventListener('click', () => $(`letter-${letter}`).scrollIntoView({ behavior: 'smooth' }));
-        return link;
+  // By title the books are grouped under their first letter, with the letter index;
+  // any other order is one plain run.
+  const byTitle = f.sort === 'title';
+  const groups = new Map();
+  for (const book of books) {
+    const letter = byTitle ? indexLetter(book.title) : '';
+    if (!groups.has(letter)) groups.set(letter, []);
+    groups.get(letter).push(book);
+  }
+  const letters = [...groups.keys()].sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
+  if (f.order === 'desc') letters.reverse();
+
+  $('letter-index').hidden = !byTitle || letters.length < 2;
+  $('letter-index').replaceChildren(
+    ...(byTitle ? letters : []).map((letter) => {
+      const link = el('button', { type: 'button', textContent: letter });
+      link.addEventListener('click', () => $(`letter-${letter}`).scrollIntoView({ behavior: 'smooth' }));
+      return link;
+    }),
+  );
+
+  const empty = () => el('p', { className: 'empty muted', textContent: t(total === 0 ? 'all.empty' : 'list.empty') });
+  if (books.length === 0) return container.replaceChildren(empty());
+
+  if (state.allView === 'grid') {
+    // One continuous shelf; the letter buttons jump to the first book of each letter.
+    const cards = letters.flatMap((letter) =>
+      groups.get(letter).map((book, i) => {
+        const card = renderCoverCard(book);
+        if (byTitle && i === 0) Object.assign(card, { id: `letter-${letter}`, className: 'letter-anchor' });
+        return card;
       }),
     );
-    if (state.allView === 'grid') {
-      // One continuous shelf, A–Z; the letter buttons jump to the first book of each letter.
-      const cards = letters.flatMap((letter) =>
-        groups.get(letter).map((book, i) => {
-          const card = renderCoverCard(book);
-          if (i === 0) Object.assign(card, { id: `letter-${letter}`, className: 'letter-anchor' });
-          return card;
-        }),
-      );
-      container.replaceChildren(el('ul', { className: 'cover-grid' }, ...cards));
-      if (books.length === 0) container.append(el('p', { className: 'empty muted', textContent: t('all.empty') }));
-      return;
-    }
-    container.replaceChildren(
-      ...letters.map((letter) =>
-        el(
-          'section',
-          { className: 'letter-group', id: `letter-${letter}` },
-          el('h3', { textContent: letter }),
-          el('ul', { className: 'book-list' }, ...groups.get(letter).map(renderBook)),
-        ),
-      ),
-    );
-    if (books.length === 0) container.append(el('p', { className: 'empty muted', textContent: t('all.empty') }));
+    return container.replaceChildren(el('ul', { className: 'cover-grid' }, ...cards));
   }
+  if (!byTitle) return container.replaceChildren(el('ul', { className: 'book-list' }, ...books.map(renderBook)));
+  container.replaceChildren(
+    ...letters.map((letter) =>
+      el(
+        'section',
+        { className: 'letter-group', id: `letter-${letter}` },
+        el('h3', { textContent: letter }),
+        el('ul', { className: 'book-list' }, ...groups.get(letter).map(renderBook)),
+      ),
+    ),
+  );
 }
 
 setAllView(state.allView);
 
-function setListMode(mode) {
-  state.mode = mode;
-  $('mode-search').hidden = mode !== 'search';
-  $('mode-all').hidden = mode !== 'all';
-  $('mode-search-btn').setAttribute('aria-pressed', String(mode === 'search'));
-  $('mode-all-btn').setAttribute('aria-pressed', String(mode === 'all'));
-  if (mode === 'all' && !state.allLoaded) loadAllBooks();
-}
+// Every key typed, filter changed or sort picked redraws the list (no server round trip).
+$('filters').addEventListener('input', renderAllBooks);
+$('filters').addEventListener('submit', (event) => {
+  event.preventDefault();
+  document.activeElement?.blur(); // Enter / Search on a phone: put the keyboard away
+});
+$('filters').addEventListener('reset', () => setTimeout(renderAllBooks)); // after the fields are cleared
+$('filters-toggle').addEventListener('click', () => {
+  const open = $('filters-more').hidden;
+  $('filters-more').hidden = !open;
+  $('filters-toggle').setAttribute('aria-expanded', String(open));
+});
 
-$('mode-search-btn').addEventListener('click', () => setListMode('search'));
-$('mode-all-btn').addEventListener('click', () => setListMode('all'));
-
-/** After a change, refresh what is on screen and mark the other view as stale. */
+/** After a change, reload the catalogue. */
 function refreshLists() {
-  state.allLoaded = false;
-  if (state.mode === 'all') loadAllBooks();
-  loadBooks();
+  loadAllBooks();
 }
 
 // ---------- details ----------
@@ -870,7 +899,6 @@ $('test-server').addEventListener('click', async () => {
 
 $('settings-form').addEventListener('submit', () => {
   setApiBaseUrl($('settings-form').elements.apiBaseUrl.value);
-  state.offset = 0;
   hideBanner();
   initAuth();
   refreshLists();
@@ -892,7 +920,6 @@ langSelect.addEventListener('change', () => {
   updatePageTitle();
   showVersion(state.serverVersion);
   applyUser(auth.user);
-  loadBooks();
   renderAllBooks();
   $('lookup-status').hidden = true;
 });
@@ -901,4 +928,4 @@ applyTranslations();
 updatePageTitle();
 applyUser(null);
 initAuth();
-loadBooks();
+loadAllBooks();

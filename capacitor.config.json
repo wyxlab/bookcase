@@ -1,6 +1,6 @@
 {
   "appId": "local.bookcase.app",
-  "appName": "Bookcase",
+  "appName": "闲人书屋",
   "webDir": "public",
   "server": {
     "androidScheme": "http",

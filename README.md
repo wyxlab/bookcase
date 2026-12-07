@@ -1,7 +1,8 @@
 # bookcase
 
 Qualcosa per tracciare i miei libri: a small web app to catalogue the books on
-my shelves.
+my shelves. Its name on the page and as an installed app is **闲人书屋**
+(the same in every language).
 
 - **Backend**: Node.js + Express 5 + PostgreSQL, a JSON API under `/api`.
 - **Frontend**: a plain HTML/CSS/JS page in `public/` (no build step), served by
@@ -179,11 +180,16 @@ remembered on the device. See
   **Server** address (editors only in the browser; always in the Android app),
   and the version. The language (🌐) and a signed-in editor's initial are
   top right.
-- **Books** (everyone):
-  - *Search*: search, filters and sorting, 20 books per page.
-  - *All books*: the whole catalogue A–Z with a letter index, as a list
+- **Books** (everyone), titled 闲人书屋 in the top bar:
+  - The page opens on the whole catalogue A–Z with a letter index, as a list
     (grouped by letter) or a grid of covers; books without a cover get a
     coloured placeholder. The list/grid choice is remembered on the device.
+  - The slim **filter box** above it narrows the list as you type (title,
+    subtitle, authors, publisher, genre, location, notes, ISBN; accents and
+    case don't matter, and every word typed must match). Its sliders button
+    opens more filters (author, genre, language, location, publisher, ISBN,
+    years) and the order (title, author, year, date added); a dot on it shows
+    when any of them is set. Filtering happens on the device, so it's instant.
   - Tapping a book shows all its details.
 - **Sign in**: Google sign-in. For an allowed account, *Add a book*
   appears in the menu, and the book details get **Edit** and **Delete**
@@ -227,7 +233,7 @@ To add a language: add a block to `MESSAGES` and an entry to `LOCALES` in
 Not translated: the server's own error messages (the page shows its own text
 for each error code, but form-validation details such as "Too big" come from
 the server in English) and book data itself (titles, genres, the language
-field as you typed it). In *All books*, titles that don't start with a Latin
+field as you typed it). In the A–Z list, titles that don't start with a Latin
 letter (e.g. Chinese ones) are listed under **#**.
 
 ## Android app

@@ -180,7 +180,7 @@ describe('app', () => {
   it('serves the frontend and reports unknown API paths as JSON 404', async () => {
     const page = await request(app).get('/');
     expect(page.status).toBe(200);
-    expect(page.text).toContain('<title>Bookcase</title>');
+    expect(page.text).toContain('<title>闲人书屋</title>');
 
     const missing = await request(app).get('/api/nope');
     expect(missing.status).toBe(404);

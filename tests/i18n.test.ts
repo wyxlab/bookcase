@@ -10,8 +10,9 @@ describe('page translations', () => {
   it('defaults to English', () => {
     expect(DEFAULT_LOCALE).toBe('en');
     expect(t('nav.books')).toBe('Books');
-    expect(t('list.count', { n: 1 })).toBe('1 book');
-    expect(t('pager.info', { page: 2, pages: 5 })).toBe('Page 2 of 5');
+    expect(t('all.count', { n: 1 })).toBe('1 book in the library');
+    expect(t('filter.count', { n: 2, total: 5 })).toBe('2 of 5 books');
+    expect(t('lookup.foundOn', { sources: 'Open Library' })).toBe('Found on Open Library.');
   });
 
   it('has every key in every language', () => {
