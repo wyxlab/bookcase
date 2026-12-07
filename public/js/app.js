@@ -195,13 +195,21 @@ function renderCoverCard(book) {
 function setAllView(view) {
   state.allView = view;
   localStorage.setItem(ALL_VIEW_KEY, view);
-  $('all-as-list').setAttribute('aria-pressed', String(view === 'list'));
-  $('all-as-grid').setAttribute('aria-pressed', String(view === 'grid'));
+  showViewToggle();
   renderAllBooks();
 }
 
-$('all-as-list').addEventListener('click', () => setAllView('list'));
-$('all-as-grid').addEventListener('click', () => setAllView('grid'));
+/** The list/covers button shows (and names) the view it switches to. */
+function showViewToggle() {
+  const toGrid = state.allView === 'list';
+  $('view-icon-grid').style.display = toGrid ? '' : 'none';
+  $('view-icon-list').style.display = toGrid ? 'none' : '';
+  const label = t(toGrid ? 'all.showGrid' : 'all.showList');
+  $('view-toggle').title = label;
+  $('view-toggle').setAttribute('aria-label', label);
+}
+
+$('view-toggle').addEventListener('click', () => setAllView(state.allView === 'list' ? 'grid' : 'list'));
 
 async function loadAllBooks() {
   const container = $('all-books');
@@ -295,6 +303,8 @@ function renderAllBooks() {
   $('filters-dot').hidden = !(EXTRA_FILTERS.some((key) => f[key] !== '' && f[key] !== null) || f.sort !== 'title' || f.order !== 'asc');
   const total = state.allBooks.length;
   const books = sortBooks(state.allBooks.filter((book) => matches(book, f)), f);
+  // Badge at the end of the box: "120", or "2/120" while filtering.
+  $('count-short').textContent = filtering(f) ? `${books.length}/${total}` : String(total);
   $('all-count').textContent = filtering(f) ? t('filter.count', { n: books.length, total }) : t('all.count', { n: total });
 
   // By title the books are grouped under their first letter, with the letter index;
@@ -354,10 +364,37 @@ $('filters').addEventListener('submit', (event) => {
   document.activeElement?.blur(); // Enter / Search on a phone: put the keyboard away
 });
 $('filters').addEventListener('reset', () => setTimeout(renderAllBooks)); // after the fields are cleared
-$('filters-toggle').addEventListener('click', () => {
-  const open = $('filters-more').hidden;
+// The filters card floats under the row; a tap anywhere outside it, or Esc, closes it.
+function showFiltersCard(open) {
   $('filters-more').hidden = !open;
   $('filters-toggle').setAttribute('aria-expanded', String(open));
+}
+$('filters-toggle').addEventListener('click', () => showFiltersCard($('filters-more').hidden));
+let swallowBookClick = false;
+document.addEventListener('pointerdown', (event) => {
+  if ($('filters-more').hidden) return;
+  if ($('filters-more').contains(event.target) || $('filters-toggle').contains(event.target)) return;
+  showFiltersCard(false);
+  // The tap that closes the card shouldn't also open the book under the finger.
+  if (event.target.closest?.('.book-item, .grid-item')) {
+    swallowBookClick = true;
+    setTimeout(() => { swallowBookClick = false; }, 600);
+  }
+});
+document.addEventListener(
+  'click',
+  (event) => {
+    if (!swallowBookClick) return;
+    swallowBookClick = false;
+    event.stopPropagation();
+    event.preventDefault();
+  },
+  true,
+);
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || $('filters-more').hidden) return;
+  showFiltersCard(false);
+  $('filters-toggle').focus();
 });
 
 /** After a change, reload the catalogue. */
@@ -920,6 +957,7 @@ langSelect.addEventListener('change', () => {
   updatePageTitle();
   showVersion(state.serverVersion);
   applyUser(auth.user);
+  showViewToggle();
   renderAllBooks();
   $('lookup-status').hidden = true;
 });

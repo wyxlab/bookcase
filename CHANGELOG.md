@@ -6,6 +6,16 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-07
+
+### Changed
+
+- The filter box, the filters button and the list/covers button share one
+  row; the book count is a badge at the end of the box ("2/120" while
+  filtering). The list/covers switch is one button.
+- The filters card floats over the list and closes on a tap outside it (that
+  tap doesn't open a book) or Esc.
+
 ## [0.5.0] - 2026-12-07
 
 ### Changed
@@ -87,7 +97,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/wyxlab/bookcase/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/wyxlab/bookcase/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/wyxlab/bookcase/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/wyxlab/bookcase/compare/v0.2.0...v0.3.0

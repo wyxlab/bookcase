@@ -183,13 +183,20 @@ remembered on the device. See
 - **Books** (everyone), titled 闲人书屋 in the top bar:
   - The page opens on the whole catalogue A–Z with a letter index, as a list
     (grouped by letter) or a grid of covers; books without a cover get a
-    coloured placeholder. The list/grid choice is remembered on the device.
-  - The slim **filter box** above it narrows the list as you type (title,
-    subtitle, authors, publisher, genre, location, notes, ISBN; accents and
-    case don't matter, and every word typed must match). Its sliders button
-    opens more filters (author, genre, language, location, publisher, ISBN,
-    years) and the order (title, author, year, date added); a dot on it shows
-    when any of them is set. Filtering happens on the device, so it's instant.
+    coloured placeholder.
+  - One row above it holds three controls, all 36 px tall:
+    - the **filter box**, which narrows the list as you type (title, subtitle,
+      authors, publisher, genre, location, notes, ISBN; accents and case
+      don't matter, and every word typed must match), with the count as a
+      badge at its end ("120", or "2/120" while filtering);
+    - the **sliders** button: a card with more filters (author, genre,
+      language, location, publisher, ISBN, years) and the order (title,
+      author, year, date added). It floats over the list and closes on a tap
+      outside it or Esc; a dot on the button shows when any of them is set;
+    - the **list/covers** button, showing the view it switches to (the choice
+      is remembered on the device).
+
+    Filtering happens on the device, so it's instant.
   - Tapping a book shows all its details.
 - **Sign in**: Google sign-in. For an allowed account, *Add a book*
   appears in the menu, and the book details get **Edit** and **Delete**

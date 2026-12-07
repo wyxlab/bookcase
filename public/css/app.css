@@ -267,9 +267,13 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .banner.error { background: var(--error-bg); color: var(--error-text); }
 .banner.success { background: var(--success-bg); color: var(--success-text); }
 
-/* ---------- filter box: slim, above the list ---------- */
+/* ---------- filter row: box with count badge, filters and list/covers buttons ---------- */
 
+.filter-bar { position: relative; margin-bottom: 0.75rem; }
+.filter-row { display: flex; align-items: center; gap: 0.4rem; }
 .filter-box {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   height: 36px;
@@ -290,30 +294,47 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
   font-size: 16px; /* below 16px iPhones zoom in */
 }
 .filter-box input:focus { border: none; box-shadow: none; }
-.filter-more {
+/* "120", or "2/120" while filtering. */
+.count-badge {
+  flex: none;
+  margin-right: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.count-badge:has(#count-short:empty) { display: none; }
+/* Round buttons as tall as the box. */
+.pill-btn {
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   min-height: 0;
-  margin-right: 1px;
   padding: 0;
-  border: none;
   border-radius: 50%;
-  background: transparent;
   color: var(--muted);
 }
-.filter-more:hover:not(:disabled), .filter-more[aria-expanded="true"] { background: var(--surface-2); color: var(--accent-strong); }
+.pill-btn:hover:not(:disabled), .pill-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-strong); }
 /* A dot on the sliders while an extra filter or another order is set. */
-.filter-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.filter-dot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+/* The filters card floats over the list, under the row; it closes on a tap outside. */
 .filters-more {
-  margin-top: 0.5rem;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 6;
   padding: 0.75rem 1rem 0.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
+  box-shadow: var(--shadow-md);
 }
 /* Two columns even on phones, with smaller fields, so the panel stays short. */
 .filters-more .grid { gap: 0.5rem 0.75rem; }
@@ -321,8 +342,6 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .filters-more input, .filters-more select { padding: 0.35rem 0.6rem; font-size: 16px; }
 .isbn-row button { white-space: nowrap; }
 .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin: 0.25rem 0 0.5rem; }
-
-#all-count { margin: 0.6rem 0 0.4rem; font-size: 0.9rem; }
 
 /* ---------- book lists ---------- */
 
@@ -359,10 +378,6 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 
 
 /* Whole catalogue */
-.all-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.view-toggle { display: flex; padding: 3px; border-radius: var(--radius-sm); background: var(--surface-2); }
-.view-toggle button { min-height: 36px; min-width: 40px; padding: 0 0.5rem; border: none; background: transparent; color: var(--muted); }
-.view-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow-sm); }
 
 .letter-index {
   position: sticky;
