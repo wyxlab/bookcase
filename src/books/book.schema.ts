@@ -45,6 +45,8 @@ const bookFields = {
   language: optionalText(50),
   genre: optionalText(100),
   pageCount: z.number().int().positive().max(100_000).nullable().optional(),
+  /** How many volumes (a set in several books); never empty. */
+  volumes: z.number().int().min(1).max(1000).optional(),
   location: optionalText(200),
   notes: optionalText(5000),
 };
@@ -53,6 +55,7 @@ const bookFields = {
 export const BookCreateSchema = z.strictObject({
   ...bookFields,
   authors: authorsField.default([]),
+  volumes: z.number().int().min(1).max(1000).default(1),
 });
 
 /** Body of PATCH /api/books/:id: any subset of the fields, at least one. */
@@ -108,6 +111,7 @@ export interface Book {
   language: string | null;
   genre: string | null;
   pageCount: number | null;
+  volumes: number;
   location: string | null;
   notes: string | null;
   createdAt: Date;

@@ -6,6 +6,25 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
+### Added
+
+- **📷** next to ISBN in the add/edit form: scan the book's barcode with the
+  camera to fill in the ISBN and look it up.
+- **Volumes**: how many volumes a book comes in (default 1), in the form and
+  the details, and in the lists when more than one. `volumes` in the API;
+  the database gets the new column on the next update (existing books: 1).
+
+### Changed
+
+- The language choice (🌐) moved from the ☰ menu to the top bar, next to the
+  signed-in editor's initial.
+- **Server** (the API address setting) is in the menu only for signed-in
+  editors in the browser; the Android app still always shows it.
+- On phones, *Look up online* moves below the ISBN field so all 13 digits
+  stay visible.
+
 ## [0.3.0] - 2026-12-07
 
 ### Added
@@ -57,7 +76,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/wyxlab/bookcase/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/wyxlab/bookcase/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/wyxlab/bookcase/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/wyxlab/bookcase/releases/tag/v0.1.0

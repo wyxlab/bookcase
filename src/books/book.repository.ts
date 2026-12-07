@@ -33,6 +33,7 @@ const COLUMNS = {
   language: 'language',
   genre: 'genre',
   pageCount: 'page_count',
+  volumes: 'volumes',
   location: 'location',
   notes: 'notes',
 } as const;
@@ -59,6 +60,7 @@ interface BookRow {
   language: string | null;
   genre: string | null;
   page_count: number | null;
+  volumes: number;
   location: string | null;
   notes: string | null;
   created_at: Date;
@@ -79,6 +81,7 @@ function toBook(row: BookRow): Book {
     language: row.language,
     genre: row.genre,
     pageCount: row.page_count,
+    volumes: row.volumes,
     location: row.location,
     notes: row.notes,
     createdAt: row.created_at,

@@ -19,6 +19,13 @@
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
     <h1 id="page-title">Books</h1>
+    <!-- Language: shows the short name; the real (invisible) list sits on top of it. -->
+    <label class="lang-pick" data-i18n-attr="title:language">
+      <span aria-hidden="true">🌐</span>
+      <span id="lang-current" aria-hidden="true">EN</span>
+      <span class="sr-only" data-i18n="language">Language</span>
+      <select id="lang-select"></select>
+    </label>
     <!-- Initial of the signed-in editor; opens the menu too. -->
     <button type="button" id="user-badge" class="user-badge" hidden></button>
   </header>
@@ -48,12 +55,7 @@
       </div>
       <button type="button" id="sign-in" class="drawer-item"><span class="drawer-icon" aria-hidden="true">🔑</span> <span data-i18n="signIn">Sign in</span></button>
       <button type="button" id="sign-out" class="drawer-item" hidden><span class="drawer-icon" aria-hidden="true">↩</span> <span data-i18n="signOut">Sign out</span></button>
-      <button type="button" id="open-settings" class="drawer-item"><span class="drawer-icon" aria-hidden="true">⚙</span> <span data-i18n="server">Server</span></button>
-      <label class="drawer-item drawer-lang">
-        <span class="drawer-icon" aria-hidden="true">🌐</span>
-        <span class="sr-only" data-i18n="language">Language</span>
-        <select id="lang-select"></select>
-      </label>
+      <button type="button" id="open-settings" class="drawer-item" hidden><span class="drawer-icon" aria-hidden="true">⚙</span> <span data-i18n="server">Server</span></button>
       <p id="app-version" class="drawer-version"></p>
     </div>
   </dialog>
@@ -144,6 +146,7 @@
         </label>
         <div class="full isbn-row">
           <label>ISBN <input name="isbn" inputmode="numeric" placeholder="978…"></label>
+          <button type="button" id="scan-isbn" class="scan-btn" hidden data-i18n-attr="aria-label:scan.button, title:scan.button">📷</button>
           <button type="button" id="lookup-isbn" data-i18n="form.lookup">Look up online</button>
         </div>
         <p id="lookup-status" class="full muted lookup-status" aria-live="polite" hidden></p>
@@ -153,6 +156,7 @@
         <label><span data-i18n="field.language">Language</span> <input name="language" maxlength="50" placeholder="English" data-i18n-attr="placeholder:form.languagePlaceholder"></label>
         <label><span data-i18n="field.genre">Genre</span> <input name="genre" maxlength="100"></label>
         <label><span data-i18n="field.pageCount">Pages</span> <input name="pageCount" type="number" min="1" inputmode="numeric"></label>
+        <label><span data-i18n="field.volumes">Volumes</span> <input name="volumes" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric"></label>
         <label><span data-i18n="field.location">Location</span> <input name="location" maxlength="200" placeholder="Living room, shelf 3" data-i18n-attr="placeholder:form.locationPlaceholder"></label>
         <label class="full"><span data-i18n="field.notes">Notes</span> <textarea name="notes" rows="3" maxlength="5000"></textarea></label>
         <fieldset class="full cover-field">
@@ -205,6 +209,19 @@
     <div class="actions">
       <button type="button" id="confirm-cancel" data-i18n="confirm.cancel">Cancel</button>
       <button type="button" id="confirm-ok" class="danger-solid" data-i18n="confirm.ok">Delete</button>
+    </div>
+  </dialog>
+
+  <!-- ISBN from the barcode, with the camera -->
+  <dialog id="scan-dialog" class="scan-dialog">
+    <h2 data-i18n="scan.title">Scan the barcode</h2>
+    <div class="scan-view">
+      <video id="scan-video" muted playsinline></video>
+      <div class="scan-guide" aria-hidden="true"></div>
+    </div>
+    <p id="scan-status" class="muted" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" data-close data-i18n="scan.cancel">Cancel</button>
     </div>
   </dialog>
 

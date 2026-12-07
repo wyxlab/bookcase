@@ -27,6 +27,7 @@ export class FakeBookRepository implements BookRepository {
       language: input.language ?? null,
       genre: input.genre ?? null,
       pageCount: input.pageCount ?? null,
+      volumes: input.volumes,
       location: input.location ?? null,
       notes: input.notes ?? null,
       createdAt: now,

@@ -7,9 +7,10 @@
 // function of those values (for plurals).
 
 export const LOCALES = [
-  { code: 'en', name: 'English', google: 'en' },
-  { code: 'it', name: 'Italiano', google: 'it' },
-  { code: 'zh-CN', name: '简体中文', google: 'zh_CN' },
+  // short: what the top bar shows; name: the choices in the list.
+  { code: 'en', short: 'EN', name: 'English', google: 'en' },
+  { code: 'it', short: 'IT', name: 'Italiano', google: 'it' },
+  { code: 'zh-CN', short: '中文', name: '简体中文', google: 'zh_CN' },
 ];
 export const DEFAULT_LOCALE = 'en';
 const STORAGE_KEY = 'bookcase.locale';
@@ -50,6 +51,7 @@ const en = {
   'pager.info': 'Page {page} of {pages}',
   'list.empty': 'No books found.',
   'list.count': ({ n }) => (n === 1 ? '1 book' : `${n} books`),
+  'book.volumes': ({ n }) => (n === 1 ? '1 volume' : `${n} volumes`),
 
   'all.showAs': 'Show as',
   'all.asList': 'List',
@@ -70,6 +72,7 @@ const en = {
   'field.language': 'Language',
   'field.genre': 'Genre',
   'field.pageCount': 'Pages',
+  'field.volumes': 'Volumes',
   'field.location': 'Location',
   'field.notes': 'Notes',
   'field.createdAt': 'Added on',
@@ -107,6 +110,14 @@ const en = {
   'lookup.kept': 'Left as you typed them: {fields}.',
   'lookup.hasCover': "There's a cover too.",
   'lookup.invalidIsbn': 'Not a valid ISBN: check the digits.',
+  'scan.button': 'Scan the barcode',
+  'scan.title': 'Scan the barcode',
+  'scan.hint': 'Point the camera at the barcode on the back of the book.',
+  'scan.cancel': 'Cancel',
+  'scan.denied': 'The camera is blocked. Allow it for this site in the browser settings, then try again.',
+  'scan.noCamera': 'No camera found on this device.',
+  'scan.busy': 'The camera is being used by another app.',
+  'scan.failed': "The camera couldn't be started. Type the ISBN instead.",
   'sentence.sep': ' ',
 
   'detail.delete': 'Delete',
@@ -192,6 +203,7 @@ const it = {
   'pager.info': 'Pagina {page} di {pages}',
   'list.empty': 'Nessun libro trovato.',
   'list.count': ({ n }) => (n === 1 ? '1 libro' : `${n} libri`),
+  'book.volumes': ({ n }) => (n === 1 ? '1 volume' : `${n} volumi`),
 
   'all.showAs': 'Mostra come',
   'all.asList': 'Elenco',
@@ -212,6 +224,7 @@ const it = {
   'field.language': 'Lingua',
   'field.genre': 'Genere',
   'field.pageCount': 'Pagine',
+  'field.volumes': 'Volumi',
   'field.location': 'Posizione',
   'field.notes': 'Note',
   'field.createdAt': 'Inserito il',
@@ -249,6 +262,14 @@ const it = {
   'lookup.kept': 'Lasciati come li avevi scritti: {fields}.',
   'lookup.hasCover': "C'è anche una copertina.",
   'lookup.invalidIsbn': 'ISBN non valido: controlla le cifre.',
+  'scan.button': 'Scansiona il codice a barre',
+  'scan.title': 'Scansiona il codice a barre',
+  'scan.hint': 'Inquadra il codice a barre sul retro del libro.',
+  'scan.cancel': 'Annulla',
+  'scan.denied': 'La fotocamera è bloccata. Consentila per questo sito nelle impostazioni del browser e riprova.',
+  'scan.noCamera': 'Nessuna fotocamera trovata su questo dispositivo.',
+  'scan.busy': "La fotocamera è usata da un'altra app.",
+  'scan.failed': "Impossibile avviare la fotocamera. Scrivi l'ISBN a mano.",
   'sentence.sep': ' ',
 
   'detail.delete': 'Elimina',
@@ -334,6 +355,7 @@ const zhCN = {
   'pager.info': '第 {page} 页，共 {pages} 页',
   'list.empty': '未找到图书。',
   'list.count': ({ n }) => `${n} 本书`,
+  'book.volumes': ({ n }) => `${n} 册`,
 
   'all.showAs': '显示方式',
   'all.asList': '列表',
@@ -354,6 +376,7 @@ const zhCN = {
   'field.language': '语言',
   'field.genre': '类型',
   'field.pageCount': '页数',
+  'field.volumes': '册数',
   'field.location': '位置',
   'field.notes': '备注',
   'field.createdAt': '添加于',
@@ -391,6 +414,14 @@ const zhCN = {
   'lookup.kept': '以下字段保留了你的输入：{fields}。',
   'lookup.hasCover': '还找到了一张封面。',
   'lookup.invalidIsbn': 'ISBN 无效，请检查数字。',
+  'scan.button': '扫描条形码',
+  'scan.title': '扫描条形码',
+  'scan.hint': '将摄像头对准书背面的条形码。',
+  'scan.cancel': '取消',
+  'scan.denied': '摄像头已被阻止。请在浏览器设置中允许此网站使用摄像头，然后重试。',
+  'scan.noCamera': '此设备上未找到摄像头。',
+  'scan.busy': '摄像头正被其他应用使用。',
+  'scan.failed': '无法启动摄像头。请手动输入 ISBN。',
   'sentence.sep': '',
 
   'detail.delete': '删除',

@@ -83,6 +83,22 @@ describe('POST /api/books', () => {
     expect(res.body.authors).toEqual([]);
   });
 
+  it('defaults volumes to 1 and keeps a given number', async () => {
+    const one = await editor().post('/api/books').send({ title: 'Il nome della rosa' });
+    expect(one.body.volumes).toBe(1);
+    const set = await editor().post('/api/books').send({ title: 'Storia di Roma', volumes: 3 });
+    expect(set.status).toBe(201);
+    expect(set.body.volumes).toBe(3);
+  });
+
+  it('rejects volumes that are not a whole number from 1', async () => {
+    for (const volumes of [0, -1, 1.5, null, '2']) {
+      const res = await editor().post('/api/books').send({ title: 'Storia di Roma', volumes });
+      expect(res.status, String(volumes)).toBe(400);
+      expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain('volumes');
+    }
+  });
+
   it('rejects invalid input with per-field details', async () => {
     const res = await editor()
       .post('/api/books')
@@ -134,6 +150,13 @@ describe('GET/PATCH/DELETE /api/books/:id', () => {
 
     expect((await editor().delete('/api/books/1')).status).toBe(204);
     expect((await request(app).get('/api/books/1')).status).toBe(404);
+  });
+
+  it('changes the number of volumes, but never clears it', async () => {
+    await editor().post('/api/books').send(calvino);
+    const patched = await editor().patch('/api/books/1').send({ volumes: 2 });
+    expect(patched.body.volumes).toBe(2);
+    expect((await editor().patch('/api/books/1').send({ volumes: null })).status).toBe(400);
   });
 
   it('rejects an empty patch and bad ids', async () => {

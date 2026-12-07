@@ -1,6 +1,6 @@
 {
     "name": "bookcase",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Qualcosa per tracciare i miei libri",
     "main": "dist/server.js",
     "private": true,
@@ -15,7 +15,8 @@
         "android:add": "cap add android",
         "android:sync": "cap sync android",
         "android:open": "cap open android",
-        "version": "node scripts/sync-version.mjs && git add public/js/version.js CHANGELOG.md"
+        "version": "node scripts/sync-version.mjs && git add public/js/version.js CHANGELOG.md",
+        "vendor": "node scripts/copy-vendor.mjs"
     },
     "keywords": [],
     "author": "",
@@ -39,6 +40,7 @@
         "@types/node": "^22.4.0",
         "@types/pg": "^8.15.0",
         "@types/supertest": "^6.0.3",
+        "@zxing/library": "0.23.0",
         "eslint": "^9.9.0",
         "globals": "^15.9.0",
         "supertest": "^7.1.0",

@@ -134,6 +134,7 @@ fetch other addresses.
 | `authors` | string[] | Defaults to `[]` |
 | `isbn` | string or null | ISBN-10 or ISBN-13, hyphens allowed; checked and stored as ISBN-13, unique |
 | `publicationYear`, `pageCount` | integer or null | |
+| `volumes` | integer | How many volumes (books) it comes in, 1–1000; defaults to 1 and can't be cleared |
 | `id`, `createdAt`, `updatedAt` | | Set by the server |
 | `coverUrl` | string or null | Set by the server: path of the cover picture, e.g. `/api/books/7/cover?v=1765...` (relative to the API server) |
 
@@ -169,13 +170,15 @@ colours are CSS variables at the top of `public/css/app.css`. It works as a
 normal web page at http://localhost:3000 and is laid out for phone screens too.
 
 **Languages**: English (default), Italian and Simplified Chinese, picked with
-🌐 at the bottom of the ☰ menu and remembered on the device. See
+the 🌐 button in the top bar (next to the signed-in editor's initial) and
+remembered on the device. See
 [Translations](#translations).
 
 - **☰ menu** (top left, slides in like in phone apps): the sections, **Books**
   and (editors only) **Add a book**, plus **Sign in** / **Sign out**, the
-  **Server** address, the language and the version. A signed-in editor's
-  initial shows top right.
+  **Server** address (editors only in the browser; always in the Android app),
+  and the version. The language (🌐) and a signed-in editor's initial are
+  top right.
 - **Books** (everyone):
   - *Search*: search, filters and sorting, 20 books per page.
   - *All books*: the whole catalogue A–Z with a letter index, as a list
@@ -190,6 +193,14 @@ normal web page at http://localhost:3000 and is laid out for phone screens too.
     and Google Books (fields you already typed are left alone) and offers
     the cover it found. The book's language comes back named in the page's
     language ("Italian", "italiano", "意大利语").
+  - **📷** next to ISBN scans the barcode on the back of the book with the
+    camera, fills in the ISBN and looks it up. It reads book barcodes only
+    (EAN-13 starting with 978 or 979) and needs HTTPS (or localhost); the
+    button is hidden where the page can't use a camera. It uses the
+    browser's own barcode reader where there is one (Chrome on Android) and
+    otherwise [ZXing](https://github.com/zxing-js/library), served from
+    `public/vendor/zxing/` (copied there by `npm run vendor` after updating
+    `@zxing/library`).
   - **Cover**: *Choose photo* picks a picture (on a phone, the camera too);
     it is shrunk to at most 1200 px as JPEG before upload. *Use the cover
     found* takes the cover from the lookup; *Remove photo* removes it. The
@@ -197,7 +208,7 @@ normal web page at http://localhost:3000 and is laid out for phone screens too.
 - Covers show as thumbnails in the lists and large in the details.
 
 The page calls the API on the server it came from. To point it at another
-server, use the ⚙ button (saved in the browser), or change the default in
+server, sign in and use **Server** in the menu (saved in the browser), or change the default in
 `public/js/config.js`.
 
 ### Translations
@@ -250,6 +261,9 @@ Notes:
 - `capacitor.config.json` serves the app from `http://localhost` and allows
   plain-HTTP requests, so a home server without HTTPS works. The server's
   `CORS_ORIGINS` must include `http://localhost` (it does by default).
+- The barcode scanner (📷) needs the camera permission: add
+  `<uses-permission android:name="android.permission.CAMERA" />` to
+  `android/app/src/main/AndroidManifest.xml`. Android asks the first time.
 - If requests still fail on the device, add
   `android:usesCleartextTraffic="true"` to the `<application>` tag in
   `android/app/src/main/AndroidManifest.xml`, and check that Windows Firewall
@@ -391,7 +405,9 @@ deploy/              server setup (setup.sh), updates (update.sh), systemd servi
                      and deploy.ps1 to run them from Windows over SSH
 migrations/          SQL migrations, applied in name order
 public/              web frontend (also the Android app's content)
-scripts/             sync-version.mjs (copies the version to the page and Android)
+public/vendor/       browser libraries copied from node_modules (npm run vendor)
+scripts/             sync-version.mjs (copies the version to the page and Android),
+                     copy-vendor.mjs (fills public/vendor)
 src/
   server.ts          entry point: env, DB pool, HTTP server
   version.ts         the app version, read from package.json

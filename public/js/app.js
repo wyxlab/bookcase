@@ -1,5 +1,6 @@
 import { api, apiUrl, getApiBaseUrl, getToken, setApiBaseUrl, setToken, tokenExpiresAt } from './api.js';
 import { applyTranslations, getLocale, listText, LOCALES, setLocale, t } from './i18n.js';
+import { canScan, scanIsbn } from './scanner.js';
 import { APP_VERSION } from './version.js';
 
 const PAGE_SIZE = 20;
@@ -109,7 +110,12 @@ $('nav-form').addEventListener('click', () =>
 // ---------- book list items ----------
 
 function renderBook(book) {
-  const meta = [book.publicationYear, book.publisher, book.location && `📍 ${book.location}`].filter(Boolean).join(' · ');
+  const meta = [
+    book.publicationYear,
+    book.volumes > 1 && t('book.volumes', { n: book.volumes }),
+    book.publisher,
+    book.location && `📍 ${book.location}`,
+  ].filter(Boolean).join(' · ');
   const thumb = book.coverUrl
     ? el('img', { className: 'book-thumb', src: apiUrl(book.coverUrl), alt: '', loading: 'lazy' })
     : el('span', { className: 'book-thumb placeholder', textContent: '📖', ariaHidden: 'true' });
@@ -350,6 +356,7 @@ function openDetails(book) {
     ['language', book.language],
     ['genre', book.genre],
     ['pageCount', book.pageCount],
+    ['volumes', book.volumes],
     ['location', book.location],
     ['notes', book.notes],
     ['createdAt', new Date(book.createdAt).toLocaleDateString(getLocale())],
@@ -540,6 +547,47 @@ $('lookup-isbn').addEventListener('click', async () => {
   }
 });
 
+// ISBN from the barcode on the back cover: fills the field, then looks it up.
+const scan = { abort: null };
+$('scan-isbn').hidden = !canScan();
+$('scan-isbn').addEventListener('click', async () => {
+  if (!canEditNow()) return;
+  const dialog = $('scan-dialog');
+  const status = $('scan-status');
+  const abort = new AbortController();
+  scan.abort = abort;
+  status.textContent = t('scan.hint');
+  status.classList.remove('scan-error');
+  dialog.showModal();
+  try {
+    const isbn = await scanIsbn($('scan-video'), { signal: abort.signal });
+    dialog.close();
+    form.elements.isbn.value = isbn;
+    $('lookup-isbn').click();
+  } catch (err) {
+    if (abort.signal.aborted) return; // closed by the user
+    status.textContent = scanErrorText(err);
+    status.classList.add('scan-error');
+  }
+});
+// Closing the dialog (Cancel, Esc) turns the camera off.
+$('scan-dialog').addEventListener('close', () => scan.abort?.abort());
+
+function scanErrorText(err) {
+  switch (err?.name) {
+    case 'NotAllowedError':
+    case 'SecurityError':
+      return t('scan.denied');
+    case 'NotFoundError':
+    case 'OverconstrainedError':
+      return t('scan.noCamera');
+    case 'NotReadableError':
+      return t('scan.busy');
+    default:
+      return t('scan.failed');
+  }
+}
+
 function resetForm() {
   form.reset();
   state.editingId = null;
@@ -557,6 +605,7 @@ function fillForm(book) {
   $('cancel-edit').hidden = false;
   for (const field of [...TEXT_FIELDS, ...NUMBER_FIELDS]) form.elements[field].value = book[field] ?? '';
   form.elements.authors.value = book.authors.join('\n');
+  form.elements.volumes.value = book.volumes ?? 1;
   resetCover(book.coverUrl);
 }
 
@@ -572,6 +621,9 @@ function readForm(forUpdate) {
     const value = form.elements[field].value.trim();
     book[field] = value === '' ? empty : Number(value);
   }
+  // Volumes is never empty: left blank, it means one.
+  const volumes = form.elements.volumes.value.trim();
+  book.volumes = volumes === '' ? 1 : Number(volumes);
   book.authors = form.elements.authors.value.split('\n').map((a) => a.trim()).filter(Boolean);
   return Object.fromEntries(Object.entries(book).filter(([, v]) => v !== undefined));
 }
@@ -655,6 +707,9 @@ function applyUser(user) {
   $('user-badge').title = auth.user ? t('user.badgeTitle', { email: auth.user.email }) : '';
   $('sign-in').hidden = canEdit;
   $('sign-out').hidden = !canEdit;
+  // Server address: editors only in the browser. The Android app always needs it
+  // (it has no server of its own, and sign-in doesn't work there yet).
+  $('open-settings').hidden = !canEdit && !isNativeApp();
   if (!canEdit && !$('view-form').hidden) {
     resetForm();
     showView('list');
@@ -826,8 +881,13 @@ $('settings-form').addEventListener('submit', () => {
 const langSelect = $('lang-select');
 langSelect.replaceChildren(...LOCALES.map(({ code, name }) => el('option', { value: code, textContent: name, lang: code })));
 langSelect.value = getLocale();
+const showLanguage = () => {
+  $('lang-current').textContent = LOCALES.find((l) => l.code === getLocale())?.short ?? getLocale();
+};
+showLanguage();
 langSelect.addEventListener('change', () => {
   setLocale(langSelect.value); // translates the static page
+  showLanguage();
   // ...and redraw what the script wrote.
   updatePageTitle();
   showVersion(state.serverVersion);
