@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#1b1e23" media="(prefers-color-scheme: dark)">
   <title>闲人书屋</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="brand/wyxlab-favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/app.css">
   <script src="js/config.js"></script>
   <script type="module" src="js/app.js"></script>
@@ -34,10 +34,7 @@
   <dialog id="drawer" class="drawer" aria-label="Menu" data-i18n-attr="aria-label:menu.label">
     <div class="drawer-head">
       <img src="icons/icon.svg" alt="" width="40" height="40">
-      <div>
-        <div class="drawer-brand" lang="zh-CN">闲人书屋</div>
-        <div class="drawer-sub" data-i18n="brand.sub">My library</div>
-      </div>
+      <div class="drawer-brand" lang="zh-CN">闲人书屋</div>
     </div>
     <nav class="drawer-nav" aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
       <button type="button" id="nav-list" class="drawer-item" aria-current="page">
@@ -56,7 +53,15 @@
       <button type="button" id="sign-in" class="drawer-item"><span class="drawer-icon" aria-hidden="true">🔑</span> <span data-i18n="signIn">Sign in</span></button>
       <button type="button" id="sign-out" class="drawer-item" hidden><span class="drawer-icon" aria-hidden="true">↩</span> <span data-i18n="signOut">Sign out</span></button>
       <button type="button" id="open-settings" class="drawer-item" hidden><span class="drawer-icon" aria-hidden="true">⚙</span> <span data-i18n="server">Server</span></button>
-      <p id="app-version" class="drawer-version"></p>
+      <!-- One row: the WyxLab logo (pale-blue version on dark backgrounds), the app's name and its version. -->
+      <div class="drawer-about">
+        <picture>
+          <source srcset="brand/wyxlab-wordmark-dark.svg" media="(prefers-color-scheme: dark)">
+          <img src="brand/wyxlab-wordmark.svg" alt="WyxLab" width="72" height="29">
+        </picture>
+        <span class="drawer-appname">Bookshelv</span>
+        <span id="app-version" class="drawer-version"></span>
+      </div>
     </div>
   </dialog>
 

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 282 112" role="img" aria-label="WyxLab">
+  <title>WyxLab</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+    <g stroke="#F39A1E">
+      <path d="M12 26 C15 44 19 61 24 79 L38 44 L52 79 C57 61 61 44 66 24"/>
+      <path d="M78 50 Q81 71 91 77"/>
+      <path d="M104 50 Q99 88 86 103 Q78 110 72 102"/>
+      <path d="M116 50 Q127 64 140 79"/>
+      <path d="M139 50 Q127 64 115 80"/>
+    </g>
+    <g stroke="#2A3B8F">
+      <path d="M156 24 Q154 52 156 79 Q172 80 190 78"/>
+      <path d="M222 58 Q214 49 204 52 Q194 57 195 68 Q196 80 207 79 Q217 78 222 64"/>
+      <path d="M223 50 Q222 66 226 80"/>
+      <path d="M242 22 Q240 52 242 80"/>
+      <path d="M242 62 Q250 50 261 53 Q272 58 270 69 Q268 80 256 80 Q247 80 242 76"/>
+    </g>
+  </g>
+</svg>

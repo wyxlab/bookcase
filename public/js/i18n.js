@@ -18,7 +18,6 @@ const STORAGE_KEY = 'bookcase.locale';
 const en = {
   'menu.open': 'Open menu',
   'menu.label': 'Menu',
-  'brand.sub': 'My library',
   'nav.sections': 'Sections',
   'nav.books': 'Books',
   'nav.add': 'Add a book',
@@ -161,7 +160,6 @@ const en = {
 const it = {
   'menu.open': 'Apri il menu',
   'menu.label': 'Menu',
-  'brand.sub': 'La mia libreria',
   'nav.sections': 'Sezioni',
   'nav.books': 'Libri',
   'nav.add': 'Aggiungi un libro',
@@ -304,7 +302,6 @@ const it = {
 const zhCN = {
   'menu.open': '打开菜单',
   'menu.label': '菜单',
-  'brand.sub': '我的书库',
   'nav.sections': '栏目',
   'nav.books': '图书',
   'nav.add': '添加图书',

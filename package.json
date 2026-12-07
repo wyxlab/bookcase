@@ -1,6 +1,6 @@
 {
     "name": "bookcase",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "description": "Qualcosa per tracciare i miei libri",
     "main": "dist/server.js",
     "private": true,

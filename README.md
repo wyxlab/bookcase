@@ -418,6 +418,8 @@ deploy/              server setup (setup.sh), updates (update.sh), systemd servi
                      and deploy.ps1 to run them from Windows over SSH
 migrations/          SQL migrations, applied in name order
 public/              web frontend (also the Android app's content)
+public/brand/        WyxLab logos (SVG): wordmark (light, dark), WL mark, app icons
+                     (white, navy), favicon; public/icons/icon.svg is the navy icon
 public/vendor/       browser libraries copied from node_modules (npm run vendor)
 scripts/             sync-version.mjs (copies the version to the page and Android),
                      copy-vendor.mjs (fills public/vendor)

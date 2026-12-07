@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="WyxLab">
+  <title>WyxLab</title>
+  <rect width="100" height="100" rx="22" fill="#ffffff"/>
+  <g transform="translate(11 12) scale(0.78)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
+    <path stroke="#F39A1E" d="M12 24 C15 42 19 59 24 76 L37 42 L50 76 C55 59 59 42 63 22"/>
+    <path stroke="#2A3B8F" d="M75 26 Q73 52 75 76 Q83 77 91 75"/>
+  </g>
+</svg>

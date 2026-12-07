@@ -6,6 +6,17 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-07
+
+### Changed
+
+- WyxLab logos: a set in `public/brand/` (wordmark for light and dark
+  backgrounds, WL mark, white and navy app icons, favicon). The app icon is
+  now the navy WL icon and the browser tab shows the WyxLab favicon.
+- The menu header shows only the icon and 闲人书屋 (no "My library" line).
+- The bottom of the menu shows the WyxLab logo, the application name
+  (Bookshelv) and the version on one row.
+
 ## [0.5.1] - 2026-12-07
 
 ### Changed
@@ -97,7 +108,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/wyxlab/bookcase/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/wyxlab/bookcase/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/wyxlab/bookcase/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/wyxlab/bookcase/compare/v0.3.0...v0.4.0
