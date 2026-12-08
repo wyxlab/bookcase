@@ -51,7 +51,7 @@ my shelves. Its name on the page and as an installed app is **闲人书屋**
 
 - **Reading is public**: anyone can list, search and open books, without signing in.
 - **Changes need a Google sign-in** from an account listed in `ALLOWED_EMAILS`:
-  adding (*Add a book* in the menu), editing and deleting. Those
+  adding (the **+** button in the top bar), editing and deleting. Those
   controls appear only while one of those accounts is signed in, and disappear
   by themselves the moment the sign-in expires (about an hour). The server
   checks every change itself, so hiding them is not the protection.
@@ -176,18 +176,19 @@ the 🌐 button in the top bar (next to the signed-in editor's initial) and
 remembered on the device. See
 [Translations](#translations).
 
-- **☰ menu** (top left, slides in like in phone apps): the sections, **Books**
-  and (editors only) **Add a book**, plus **Sign in** / **Sign out**, the
-  **Server** address (editors only in the browser; always in the Android app),
-  and the version. The language (🌐) and a signed-in editor's initial are
-  top right.
+- **☰ menu** (top left, slides in like in phone apps): the **Books** section,
+  **Sign in** / **Sign out**, the **Server** address (editors only in the
+  browser; always in the Android app), and the version. Top right: **+**
+  (*Add a book*, editors only), the language (🌐) and a signed-in editor's
+  initial.
 - **Books** (everyone), titled 闲人书屋 in the top bar:
   - The page opens on the whole catalogue A–Z with a letter index, as a list
     (grouped by letter) or a grid of covers; books without a cover get a
     coloured placeholder.
   - One row above it holds three controls, all 36 px tall:
     - the **filter box**, which narrows the list as you type (title, subtitle,
-      authors, publisher, genre, location, notes, ISBN; accents and case
+      authors, publisher, genre, location, notes, ISBN in either form, with
+      or without hyphens; accents and case
       don't matter, and every word typed must match), with the count as a
       badge at its end ("120", or "2/120" while filtering);
     - the **sliders** button: a card with more filters (author, genre,
@@ -199,8 +200,8 @@ remembered on the device. See
 
     Filtering happens on the device, so it's instant.
   - Tapping a book shows all its details.
-- **Sign in**: Google sign-in. For an allowed account, *Add a book*
-  appears in the menu, and the book details get **Edit** and **Delete**
+- **Sign in**: Google sign-in. For an allowed account, the **+** button
+  (*Add a book*) appears in the top bar, and the book details get **Edit** and **Delete**
   (with a confirmation in the page).
 - **Add / Edit**:
   - **Look up online** next to ISBN fills the empty fields from Open Library

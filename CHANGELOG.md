@@ -6,6 +6,17 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-08
+
+### Fixed
+
+- Filtering by ISBN finds a book from its ISBN-10 too, and from an ISBN typed with hyphens, in the filter box as well as in the ISBN filter.
+- `GET /api/books` treats an empty `yearFrom` or `yearTo` as no filter; it was read as the year 0, which hid the books without a year.
+- The cover notes in the form say the picture *will be* saved with the book (it is saved when you press Save).
+- Italian filter labels: "Dall'anno", "Fino all'anno", "Ordine".
+- The application name at the bottom of the menu reads "Bookshelf" (was "Bookshelv").
+- README: *Add a book* is the + button in the top bar, not a menu item.
+
 ## [0.7.1] - 2026-12-08
 
 ### Changed
@@ -137,7 +148,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/wyxlab/bookcase/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/wyxlab/bookcase/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/wyxlab/bookcase/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/wyxlab/bookcase/compare/v0.6.0...v0.6.1

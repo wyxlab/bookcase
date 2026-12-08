@@ -66,6 +66,12 @@ export const BookUpdateSchema = z
 
 const filterText = z.string().trim().min(1).max(200).optional();
 
+/** A year filter; left empty (?yearFrom=) it is no filter, not the year 0. */
+const filterYear = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+  z.coerce.number().int().optional(),
+);
+
 /** Query string of GET /api/books. */
 export const BookListQuerySchema = z
   .strictObject({
@@ -81,8 +87,8 @@ export const BookListQuerySchema = z
       .transform(cleanIsbn)
       .pipe(z.string().regex(/^[0-9X]{1,13}$/, 'ISBN filter may only contain digits, X, hyphens and spaces'))
       .optional(),
-    yearFrom: z.coerce.number().int().optional(),
-    yearTo: z.coerce.number().int().optional(),
+    yearFrom: filterYear,
+    yearTo: filterYear,
     sort: z.enum(['title', 'author', 'year', 'createdAt']).default('title'),
     order: z.enum(['asc', 'desc']).default('asc'),
     limit: z.coerce.number().int().min(1).max(100).default(20),

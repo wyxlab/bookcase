@@ -1,5 +1,6 @@
 import { api, apiUrl, getApiBaseUrl, getToken, setApiBaseUrl, setToken, tokenExpiresAt } from './api.js';
 import { applyTranslations, getLocale, listText, LOCALES, setLocale, t } from './i18n.js';
+import { searchableIsbn } from './isbn.js';
 import { canScan, scanIsbn } from './scanner.js';
 import { APP_VERSION } from './version.js';
 
@@ -239,18 +240,24 @@ function readFilters() {
   const data = Object.fromEntries(new FormData($('filters')));
   const year = (value) => (String(value ?? '').trim() === '' ? null : Number(value));
   return {
-    words: fold(data.q).split(/\s+/).filter(Boolean),
+    // Each word also in ISBN form when it can be one ("88-04-36754-7" finds 9788804367543).
+    words: fold(data.q).split(/\s+/).filter(Boolean).map((word) => ({ text: word, isbn: isbnWord(word) })),
     author: fold(data.author),
     genre: fold(data.genre),
     language: fold(data.language),
     location: fold(data.location),
     publisher: fold(data.publisher),
-    isbn: String(data.isbn ?? '').replace(/[^0-9Xx]/g, '').toUpperCase(),
+    isbn: searchableIsbn(String(data.isbn ?? '').replace(/[^0-9Xx]/g, '')),
     yearFrom: year(data.yearFrom),
     yearTo: year(data.yearTo),
     sort: data.sort || 'title',
     order: data.order || 'asc',
   };
+}
+
+/** A typed word as ISBN digits (hyphens removed, ISBN-10 as ISBN-13), or null if it can't be part of one. */
+function isbnWord(word) {
+  return /^[\d-]+x?$/i.test(word) && /\d/.test(word) ? searchableIsbn(word) : null;
 }
 
 /** Whether any filter is set (the box, or the extra ones). */
@@ -267,7 +274,8 @@ function matches(book, f) {
         .filter(Boolean)
         .join('\n'),
     );
-    if (!f.words.every((word) => text.includes(word))) return false;
+    const found = (word) => text.includes(word.text) || (word.isbn !== null && (book.isbn ?? '').includes(word.isbn));
+    if (!f.words.every(found)) return false;
   }
   if (f.author && !book.authors.some((a) => fold(a).includes(f.author))) return false;
   if (!has(book.genre, f.genre) || !has(book.language, f.language)) return false;

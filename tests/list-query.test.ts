@@ -22,6 +22,12 @@ describe('buildListQuery', () => {
     expect(q.where).not.toContain('Calvino');
   });
 
+  it('treats an empty year filter as no filter, not the year 0', () => {
+    const q = buildListQuery(query({ yearFrom: '', yearTo: ' ' }));
+    expect(q.where).toBe('');
+    expect(q.params).toEqual([]);
+  });
+
   it('reuses one parameter across the columns of a free-text search', () => {
     const q = buildListQuery(query({ q: 'barone' }));
     expect(q.params).toEqual(['%barone%']);
