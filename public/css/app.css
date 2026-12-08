@@ -395,7 +395,8 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .book-item:hover:not(:disabled) { box-shadow: var(--shadow-md); }
 .book-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .book-title { font-family: var(--serif); font-size: 1.08rem; font-weight: 600; }
-.book-authors { font-size: 0.95rem; }
+.book-authors { font-size: 0.85rem; color: var(--muted); }
+.book-subtitle { font-family: var(--serif); font-style: italic; font-size: 0.95rem; color: var(--muted); }
 .book-meta { font-size: 0.82rem; }
 .book-thumb {
   flex: none;

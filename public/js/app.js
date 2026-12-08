@@ -131,8 +131,10 @@ function renderBook(book) {
     el(
       'span',
       { className: 'book-text' },
-      el('span', { className: 'book-title', textContent: book.title }),
+      // Author above, so title and subtitle read together.
       book.authors.length ? el('span', { className: 'book-authors', textContent: book.authors.join(', ') }) : null,
+      el('span', { className: 'book-title', textContent: book.title }),
+      book.subtitle ? el('span', { className: 'book-subtitle', textContent: book.subtitle }) : null,
       meta ? el('span', { className: 'book-meta muted', textContent: meta }) : null,
     ),
   );
