@@ -6,6 +6,16 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
+### Added
+
+- Reports section in the menu. The first report counts the books per year of publication, split into Chinese (中文) and other languages: a stacked bar chart (hover or tap a bar for its figures) and a table with totals.
+
+### Changed
+
+- The letter index of the whole catalogue stays on one row; when the letters don't fit, swipe it sideways.
+
 ## [0.7.2] - 2026-12-08
 
 ### Fixed
@@ -148,7 +158,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/wyxlab/bookcase/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/wyxlab/bookcase/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/wyxlab/bookcase/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/wyxlab/bookcase/compare/v0.6.1...v0.7.0

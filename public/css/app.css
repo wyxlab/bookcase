@@ -418,13 +418,19 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
   top: calc(64px + env(safe-area-inset-top));
   z-index: 5;
   display: flex;
-  flex-wrap: wrap;
+  /* One row: when the letters don't fit, the row scrolls sideways. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   gap: 0.3rem;
   margin: 0.25rem 0 1rem;
   padding: 0.4rem 0;
   background: var(--bg);
 }
+.letter-index::-webkit-scrollbar { display: none; }
 .letter-index button {
+  flex: 0 0 auto;
   min-width: 34px;
   min-height: 34px;
   padding: 0 0.4rem;
@@ -499,6 +505,64 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .grid-author { font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- insert / edit form ---------- */
+
+/* Reports */
+
+.report {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.report h2 { margin-bottom: 0.25rem; }
+.report-note { margin: 0 0 1rem; font-size: 0.85rem; }
+.report-scroll { overflow-x: auto; }
+.report-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.report-table th, .report-table td {
+  padding: 0.45rem 0.6rem;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.report-table th:first-child { text-align: left; }
+.report-table thead th { font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: normal; vertical-align: bottom; }
+.report-table tbody th { font-weight: 500; }
+.report-table td.zero { color: var(--muted); }
+.report-table tfoot th, .report-table tfoot td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
+
+/* Report chart: horizontal stacked bars. Series colours are checked for
+   colour-blind separation in both themes; the table keeps the exact numbers. */
+.chart { --series-chinese: #257de0; --series-other: #f47230; margin: 0 0 1.25rem; }
+@media (prefers-color-scheme: dark) {
+  .chart { --series-chinese: #338ced; --series-other: #e76624; }
+}
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-bottom: 0.75rem; font-size: 0.85rem; }
+.chart-key { display: inline-flex; align-items: center; gap: 0.4rem; }
+.chart-swatch { width: 12px; height: 12px; border-radius: 3px; }
+.chart-swatch.chinese, .chart-seg.chinese { background: var(--series-chinese); }
+.chart-swatch.other, .chart-seg.other { background: var(--series-other); }
+.chart-rows { display: grid; gap: 4px; }
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(3.2rem, max-content) 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2px 0;
+  cursor: default;
+  transition: opacity 0.15s;
+}
+.chart-row.dim { opacity: 0.45; }
+.chart-label { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* The total sits right after its bar. */
+.chart-track { display: flex; align-items: center; gap: 0.4rem; }
+/* Square where the bar starts, 4px round at its free end; 2px surface gap between segments. */
+.chart-bar { display: flex; flex: none; gap: 2px; height: 16px; min-width: 4px; }
+.chart-seg { flex-basis: 0; min-width: 3px; }
+.chart-seg:last-child { border-radius: 0 4px 4px 0; }
+.chart-value { font-size: 0.85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart-tip { margin-top: 0.6rem; font-size: 0.85rem; color: var(--text); min-height: 1.2em; }
+@media (prefers-reduced-motion: reduce) { .chart-row { transition: none; } }
 
 .book-form {
   display: grid;

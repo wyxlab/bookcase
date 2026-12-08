@@ -57,9 +57,11 @@ function handleAuthError(err) {
 const drawer = $('drawer');
 
 function showView(name) {
-  for (const view of ['list', 'form']) $(`view-${view}`).hidden = view !== name;
-  if (name === 'list') $('nav-list').setAttribute('aria-current', 'page');
-  else $('nav-list').removeAttribute('aria-current');
+  for (const view of ['list', 'form', 'reports']) $(`view-${view}`).hidden = view !== name;
+  for (const view of ['list', 'reports']) {
+    if (view === name) $(`nav-${view}`).setAttribute('aria-current', 'page');
+    else $(`nav-${view}`).removeAttribute('aria-current');
+  }
   $('add-book-btn').classList.toggle('active', name === 'form');
   updatePageTitle();
   window.scrollTo({ top: 0 });
@@ -71,6 +73,9 @@ function updatePageTitle() {
   if (!$('view-list').hidden) {
     title.textContent = APP_NAME;
     title.lang = 'zh-CN';
+  } else if (!$('view-reports').hidden) {
+    title.textContent = t('nav.reports');
+    title.removeAttribute('lang');
   } else {
     title.textContent = t(state.editingId !== null ? 'title.edit' : 'title.add');
     title.removeAttribute('lang');
@@ -106,6 +111,12 @@ drawer.addEventListener('click', (event) => {
 drawer.addEventListener('close', () => $('menu-btn').setAttribute('aria-expanded', 'false'));
 
 $('nav-list').addEventListener('click', () => closeDrawer(() => showView('list')));
+$('nav-reports').addEventListener('click', () =>
+  closeDrawer(() => {
+    showView('reports');
+    loadReports();
+  }),
+);
 // Top bar "+": a new book (a book being edited stays open until saved or cancelled).
 $('add-book-btn').addEventListener('click', () => {
   if (!canEditNow()) return;
@@ -142,6 +153,124 @@ function renderBook(book) {
   );
   button.addEventListener('click', () => openDetails(book));
   return el('li', {}, button);
+}
+
+// ---------- Reports ----------
+
+// The language field is free text: "中文", "Chinese", "cinese", "zh-CN"...
+const CHINESE_LANGUAGE = /中文|汉语|漢語|华语|華語|普通话|chinese|cinese|chinois|chino|chinesisch|^zh(?:$|[-_\s])/i;
+
+/** Chinese or not; with no language given, a title in Chinese characters decides. */
+function isChinese(book) {
+  const language = book.language?.trim();
+  if (language) return CHINESE_LANGUAGE.test(language);
+  return /\p{Script=Han}/u.test(book.title);
+}
+
+/** Every book, read again each time the section opens, so the figures are current. */
+async function loadReports() {
+  const container = $('report-lang-year');
+  container.setAttribute('aria-busy', 'true');
+  try {
+    state.reportBooks = await fetchAllBooks();
+    renderReports();
+  } catch (err) {
+    showBanner(errorText(err));
+  } finally {
+    container.removeAttribute('aria-busy');
+  }
+}
+
+function renderReports() {
+  if (state.reportBooks) renderLanguageYearReport(state.reportBooks);
+}
+
+/** Books per year of publication: Chinese, other languages, total. Newest year first; no year last. */
+function renderLanguageYearReport(books) {
+  const container = $('report-lang-year');
+  if (!books.length) {
+    container.replaceChildren(el('p', { className: 'empty muted', textContent: t('all.empty') }));
+    return;
+  }
+  const byYear = new Map();
+  const total = { chinese: 0, other: 0 };
+  for (const book of books) {
+    const year = book.publicationYear ?? null;
+    if (!byYear.has(year)) byYear.set(year, { chinese: 0, other: 0 });
+    const group = isChinese(book) ? 'chinese' : 'other';
+    byYear.get(year)[group] += 1;
+    total[group] += 1;
+  }
+  const years = [...byYear.keys()].sort((a, b) => (a === null ? 1 : b === null ? -1 : b - a));
+  const number = (n) => el('td', { className: n ? '' : 'zero', textContent: n ? String(n) : '–' });
+  const row = (cell, counts, scope) =>
+    el('tr', {}, el('th', { scope, textContent: cell }), number(counts.chinese), number(counts.other), number(counts.chinese + counts.other));
+  const head = (key) => el('th', { scope: 'col', textContent: t(key) });
+  const label = (year) => (year === null ? t('report.noYear') : String(year));
+  container.replaceChildren(
+    languageYearChart(years.map((year) => ({ label: label(year), ...byYear.get(year) }))),
+    el(
+      'div',
+      { className: 'report-scroll' },
+      el(
+        'table',
+        { className: 'report-table' },
+        el('thead', {}, el('tr', {}, head('field.year'), head('report.chinese'), head('report.other'), head('report.total'))),
+        el('tbody', {}, ...years.map((year) => row(label(year), byYear.get(year), 'row'))),
+        el('tfoot', {}, row(t('report.total'), total, 'row')),
+      ),
+    ),
+  );
+}
+
+/**
+ * One horizontal stacked bar per year (Chinese, then other languages), the
+ * same order as the table, which stays as the exact view. Hover or tap a row
+ * for its figures.
+ */
+function languageYearChart(rows) {
+  const max = Math.max(...rows.map((r) => r.chinese + r.other));
+  const tip = el('div', { className: 'chart-tip', role: 'status', hidden: true });
+  const tipText = (r) =>
+    `${r.label}: ${t('report.chinese')} ${r.chinese} · ${t('report.other')} ${r.other} · ${t('report.total')} ${r.chinese + r.other}`;
+  const segment = (kind, n) => (n ? el('span', { className: `chart-seg ${kind}`, style: `flex-grow:${n}` }) : null);
+  const bars = rows.map((r) => {
+    const total = r.chinese + r.other;
+    const row = el(
+      'div',
+      { className: 'chart-row' },
+      el('span', { className: 'chart-label', textContent: r.label }),
+      el(
+        'span',
+        { className: 'chart-track' },
+        el('span', { className: 'chart-bar', style: `width:calc((100% - 2.2rem) * ${total / max})` }, segment('chinese', r.chinese), segment('other', r.other)),
+        el('span', { className: 'chart-value', textContent: String(total) }),
+      ),
+    );
+    const show = () => {
+      for (const other of bars) other.classList.toggle('dim', other !== row);
+      tip.textContent = tipText(r);
+      tip.hidden = false;
+    };
+    row.addEventListener('pointerenter', show);
+    row.addEventListener('click', show);
+    return row;
+  });
+  const chart = el('div', { className: 'chart-rows' }, ...bars);
+  chart.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return; // on touch the last tapped row stays
+    for (const row of bars) row.classList.remove('dim');
+    tip.hidden = true;
+  });
+  const key = (kind, text) => el('span', { className: 'chart-key' }, el('span', { className: `chart-swatch ${kind}` }), text);
+  return el(
+    'figure',
+    { className: 'chart' },
+    el('div', { className: 'chart-legend' }, key('chinese', t('report.chinese')), key('other', t('report.other'))),
+    // The table below gives the same figures to screen readers.
+    el('div', { ariaHidden: 'true' }, chart),
+    tip,
+  );
 }
 
 // ---------- "Tutti i libri": the whole catalogue, A–Z ----------
@@ -1095,6 +1224,7 @@ langSelect.addEventListener('change', () => {
   applyUser(auth.user);
   showViewToggle();
   renderAllBooks();
+  renderReports();
   $('lookup-status').hidden = true;
 });
 

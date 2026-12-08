@@ -44,6 +44,9 @@
       <button type="button" id="nav-list" class="drawer-item" aria-current="page">
         <span class="drawer-icon" aria-hidden="true">📚</span> <span data-i18n="nav.books">Books</span>
       </button>
+      <button type="button" id="nav-reports" class="drawer-item">
+        <span class="drawer-icon" aria-hidden="true">📊</span> <span data-i18n="nav.reports">Reports</span>
+      </button>
     </nav>
     <div class="drawer-foot">
       <div id="drawer-user" class="drawer-user" hidden>
@@ -172,6 +175,15 @@
           <button type="submit" class="primary" id="save-book" data-i18n="form.save">Save</button>
         </div>
       </form>
+    </section>
+
+    <!-- Reports: figures computed from the whole catalogue -->
+    <section id="view-reports" hidden>
+      <article class="report" aria-labelledby="report-lang-year-title">
+        <h2 id="report-lang-year-title" data-i18n="report.langYear.title">Books by language and year</h2>
+        <p class="report-note muted" data-i18n="report.langYear.note">By year of publication.</p>
+        <div id="report-lang-year" class="report-body"></div>
+      </article>
     </section>
   </main>
 
