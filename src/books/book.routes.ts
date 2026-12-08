@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { HttpError, notFound } from '../http/errors';
 import type { BookRepository } from './book.repository';
 import { BookCreateSchema, BookIdSchema, BookListQuerySchema, BookUpdateSchema } from './book.schema';
+import { withCanonicalChoices } from './choices';
 import { CoverDownloadError, type CoverImage, detectImageType, downloadCover, MAX_COVER_BYTES } from './cover';
 import { normalizeIsbn } from './isbn';
 import { DISPLAY_LANGUAGES, type IsbnLookup, IsbnLookupUnavailableError } from './isbn-lookup';
@@ -17,6 +18,7 @@ export function parse<T extends z.ZodType>(schema: T, input: unknown): z.output<
 }
 
 const CoverFromUrlSchema = z.strictObject({ url: z.string().url().max(2000) });
+const ChoicesQuerySchema = z.strictObject({ except: BookIdSchema.optional() });
 
 export interface BooksRouterDeps {
   books: BookRepository;
@@ -30,7 +32,9 @@ export function booksRouter({ books, requireEditor, fetchCover = (url) => downlo
   const router = Router();
 
   router.post('/', requireEditor, async (req, res) => {
-    const book = await books.create(parse(BookCreateSchema, req.body));
+    // "mondadori" is saved as the "Mondadori" already in the catalogue (same for edition and language).
+    const input = withCanonicalChoices(parse(BookCreateSchema, req.body), await books.choices());
+    const book = await books.create(input);
     res.status(201).location(`${req.baseUrl}/${book.id}`).json(book);
   });
 
@@ -38,6 +42,13 @@ export function booksRouter({ books, requireEditor, fetchCover = (url) => downlo
     const query = parse(BookListQuerySchema, req.query);
     const { items, total } = await books.list(query);
     res.json({ items, total, limit: query.limit, offset: query.offset });
+  });
+
+  /** Publishers, editions and languages already in use, for the form's pick-or-type lists. */
+  router.get('/choices', async (req, res) => {
+    // ?except=<id>: without that book (the one being edited, so its capitals can be fixed).
+    const { except } = parse(ChoicesQuerySchema, req.query);
+    res.json(await books.choices(except));
   });
 
   router.get('/:id', async (req, res) => {
@@ -48,7 +59,7 @@ export function booksRouter({ books, requireEditor, fetchCover = (url) => downlo
 
   router.patch('/:id', requireEditor, async (req, res) => {
     const id = parse(BookIdSchema, req.params.id);
-    const book = await books.update(id, parse(BookUpdateSchema, req.body));
+    const book = await books.update(id, withCanonicalChoices(parse(BookUpdateSchema, req.body), await books.choices(id)));
     if (!book) throw notFound('Book not found');
     res.json(book);
   });

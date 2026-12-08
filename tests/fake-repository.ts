@@ -1,5 +1,6 @@
 import type { BookPage, BookRepository } from '../src/books/book.repository';
 import type { Book, BookCreate, BookListQuery, BookUpdate } from '../src/books/book.schema';
+import { CHOICE_FIELDS, type Choices, countValues, distinctChoices } from '../src/books/choices';
 import type { CoverImage, StoredCover } from '../src/books/cover';
 import { conflict } from '../src/http/errors';
 
@@ -78,5 +79,12 @@ export class FakeBookRepository implements BookRepository {
     const book = await this.findById(id);
     if (book) book.coverUrl = null;
     return this.covers.delete(id);
+  }
+
+  async choices(exceptBookId?: number): Promise<Choices> {
+    const books = this.books.filter((b) => b.id !== exceptBookId);
+    const result = {} as Choices;
+    for (const field of CHOICE_FIELDS) result[field] = distinctChoices(countValues(books.map((b) => b[field])));
+    return result;
   }
 }

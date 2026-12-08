@@ -104,6 +104,8 @@ h2 { margin: 0 0 0.75rem; font-size: 1.35rem; }
   cursor: pointer;
 }
 .icon-btn:hover { background: var(--surface-2); }
+.add-btn { color: var(--accent); }
+.add-btn.active { background: var(--accent-soft); }
 
 .user-badge {
   width: 36px;

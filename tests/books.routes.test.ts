@@ -348,3 +348,41 @@ describe('GET /api/isbn/:isbn', () => {
     expect(asked).toEqual(['zh-CN', 'it', 'en', 'en', 'en']);
   });
 });
+
+describe('publisher, edition and language choices', () => {
+  it('lists the values in use, one spelling each, case ignored', async () => {
+    await editor().post('/api/books').send({ title: 'A', publisher: 'Einaudi', language: 'italiano', edition: '1a' });
+    await editor().post('/api/books').send({ title: 'B', publisher: 'Adelphi', language: 'English' });
+    const res = await request(app).get('/api/books/choices');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ publisher: ['Adelphi', 'Einaudi'], edition: ['1a'], language: ['English', 'italiano'] });
+  });
+
+  it('saves a new book with the spelling already in the catalogue', async () => {
+    await editor().post('/api/books').send({ title: 'A', publisher: 'Einaudi', language: 'italiano' });
+    const res = await editor().post('/api/books').send({ title: 'B', publisher: '  EINAUDI ', language: 'Italiano' });
+    expect(res.status).toBe(201);
+    expect(res.body.publisher).toBe('Einaudi');
+    expect(res.body.language).toBe('italiano');
+    expect((await request(app).get('/api/books/choices')).body.publisher).toEqual(['Einaudi']);
+  });
+
+  it('keeps a new value as typed', async () => {
+    const res = await editor().post('/api/books').send({ title: 'A', publisher: 'Sellerio' });
+    expect(res.body.publisher).toBe('Sellerio');
+  });
+
+  it('lets an edit fix the capitals of a value only that book uses', async () => {
+    await editor().post('/api/books').send({ title: 'A', publisher: 'einaudi' });
+    const res = await editor().patch('/api/books/1').send({ publisher: 'Einaudi' });
+    expect(res.body.publisher).toBe('Einaudi');
+    await editor().post('/api/books').send({ title: 'B', publisher: 'Adelphi' });
+    expect((await editor().patch('/api/books/1').send({ publisher: 'ADELPHI' })).body.publisher).toBe('Adelphi');
+  });
+
+  it('leaves out one book with ?except=, and checks it', async () => {
+    await editor().post('/api/books').send({ title: 'A', publisher: 'Einaudi' });
+    expect((await request(app).get('/api/books/choices?except=1')).body.publisher).toEqual([]);
+    expect((await request(app).get('/api/books/choices?except=abc')).status).toBe(400);
+  });
+});

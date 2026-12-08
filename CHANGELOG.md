@@ -6,6 +6,13 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+### Added
+- Publisher, Edition and Language in the book form offer the values already in use; a new value can still be typed.
+
+### Changed
+- "Add a book" is a + button in the top bar instead of a menu item.
+- Publisher, edition and language values that differ only in capitals are the same value: a book is saved with the spelling already in the catalogue.
+
 ## [0.5.2] - 2026-12-07
 
 ### Changed

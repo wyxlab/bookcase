@@ -19,6 +19,10 @@
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
     <h1 id="page-title" lang="zh-CN">闲人书屋</h1>
+    <!-- Add a book: only for signed-in accounts allowed to edit. -->
+    <button type="button" id="add-book-btn" class="icon-btn add-btn" hidden aria-label="Add a book" title="Add a book" data-i18n-attr="aria-label:nav.add, title:nav.add">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
     <!-- Language: shows the short name; the real (invisible) list sits on top of it. -->
     <label class="lang-pick" data-i18n-attr="title:language">
       <span aria-hidden="true">🌐</span>
@@ -39,10 +43,6 @@
     <nav class="drawer-nav" aria-label="Sections" data-i18n-attr="aria-label:nav.sections">
       <button type="button" id="nav-list" class="drawer-item" aria-current="page">
         <span class="drawer-icon" aria-hidden="true">📚</span> <span data-i18n="nav.books">Books</span>
-      </button>
-      <!-- Shown only to signed-in accounts allowed to edit. -->
-      <button type="button" id="nav-form" class="drawer-item" hidden>
-        <span class="drawer-icon" aria-hidden="true">＋</span> <span data-i18n="nav.add">Add a book</span>
       </button>
     </nav>
     <div class="drawer-foot">
@@ -138,10 +138,11 @@
           <button type="button" id="lookup-isbn" data-i18n="form.lookup">Look up online</button>
         </div>
         <p id="lookup-status" class="full muted lookup-status" aria-live="polite" hidden></p>
-        <label><span data-i18n="field.publisher">Publisher</span> <input name="publisher" maxlength="300"></label>
+        <!-- Publisher, edition, language: pick a value already in use or type a new one (lists filled by app.js). -->
+        <label><span data-i18n="field.publisher">Publisher</span> <input name="publisher" maxlength="300" list="choices-publisher" autocomplete="off"></label>
         <label><span data-i18n="field.publicationYear">Year published</span> <input name="publicationYear" type="number" inputmode="numeric"></label>
-        <label><span data-i18n="field.edition">Edition</span> <input name="edition" maxlength="100"></label>
-        <label><span data-i18n="field.language">Language</span> <input name="language" maxlength="50" placeholder="English" data-i18n-attr="placeholder:form.languagePlaceholder"></label>
+        <label><span data-i18n="field.edition">Edition</span> <input name="edition" maxlength="100" list="choices-edition" autocomplete="off"></label>
+        <label><span data-i18n="field.language">Language</span> <input name="language" maxlength="50" placeholder="English" data-i18n-attr="placeholder:form.languagePlaceholder" list="choices-language" autocomplete="off"></label>
         <label><span data-i18n="field.genre">Genre</span> <input name="genre" maxlength="100"></label>
         <label><span data-i18n="field.pageCount">Pages</span> <input name="pageCount" type="number" min="1" inputmode="numeric"></label>
         <label><span data-i18n="field.volumes">Volumes</span> <input name="volumes" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric"></label>
@@ -165,6 +166,9 @@
             </div>
           </div>
         </fieldset>
+        <datalist id="choices-publisher"></datalist>
+        <datalist id="choices-edition"></datalist>
+        <datalist id="choices-language"></datalist>
         <ul id="form-errors" class="form-errors" hidden></ul>
         <div class="actions full">
           <button type="button" id="cancel-edit" hidden data-i18n="form.cancel">Cancel</button>

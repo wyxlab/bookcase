@@ -84,6 +84,10 @@ export const api = {
   config: () => request('/config'),
   me: () => request('/me', { auth: true }),
   listBooks: (params) => request(`/books?${new URLSearchParams(params)}`),
+  // { publisher: [...], edition: [...], language: [...] }: values already in use,
+  // optionally without one book (the one being edited).
+  choices: (exceptBookId) =>
+    request(`/books/choices${exceptBookId ? `?${new URLSearchParams({ except: exceptBookId })}` : ''}`),
   getBook: (id) => request(`/books/${id}`),
   createBook: (book) => request('/books', { method: 'POST', body: book, auth: true }),
   updateBook: (id, patch) => request(`/books/${id}`, { method: 'PATCH', body: patch, auth: true }),

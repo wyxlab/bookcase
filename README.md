@@ -83,6 +83,7 @@ All bodies are JSON. Errors look like
 | Method | Path | Who | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/books` | anyone | Search and filter books (query parameters below) |
+| `GET` | `/api/books/choices` | anyone | Publishers, editions and languages in use, one spelling each (case ignored); `?except=<id>` leaves one book out |
 | `GET` | `/api/books/:id` | anyone | One book, or `404` |
 | `POST` | `/api/books` | editor | Insert a book. `201` with the book; `409` if the ISBN already exists |
 | `PATCH` | `/api/books/:id` | editor | Change any subset of fields; `null` clears a field |

@@ -1,6 +1,7 @@
 import type { Pool } from 'pg';
 import { conflict } from '../http/errors';
 import type { Book, BookCreate, BookListQuery, BookUpdate } from './book.schema';
+import { CHOICE_FIELDS, type Choices, distinctChoices } from './choices';
 import type { CoverImage, StoredCover } from './cover';
 import { normalizeIsbn } from './isbn';
 
@@ -19,6 +20,11 @@ export interface BookRepository {
   setCover(id: number, cover: CoverImage): Promise<boolean>;
   getCover(id: number): Promise<StoredCover | null>;
   deleteCover(id: number): Promise<boolean>;
+  /**
+   * The publishers, editions and languages in use, one spelling each (case ignored).
+   * exceptBookId leaves one book out, so editing it can change its own capitals.
+   */
+  choices(exceptBookId?: number): Promise<Choices>;
 }
 
 /** API field name -> column name, for every writable field. */
@@ -244,5 +250,21 @@ export class PgBookRepository implements BookRepository {
   async deleteCover(id: number): Promise<boolean> {
     const { rowCount } = await this.pool.query('DELETE FROM book_covers WHERE book_id = $1', [id]);
     return (rowCount ?? 0) > 0;
+  }
+
+  async choices(exceptBookId?: number): Promise<Choices> {
+    // How often each exact spelling is used; distinctChoices merges the ones that differ only in case.
+    const sql = CHOICE_FIELDS.map(
+      (field) => `SELECT '${field}' AS field, ${COLUMNS[field]} AS value, count(*)::int AS uses
+         FROM books WHERE ${COLUMNS[field]} IS NOT NULL AND id IS DISTINCT FROM $1 GROUP BY ${COLUMNS[field]}`,
+    ).join(' UNION ALL ');
+    const { rows } = await this.pool.query<{ field: keyof Choices; value: string; uses: number }>(sql, [
+      exceptBookId ?? null,
+    ]);
+    const result = {} as Choices;
+    for (const field of CHOICE_FIELDS) {
+      result[field] = distinctChoices(rows.filter((r) => r.field === field).map((r) => [r.value, r.uses] as const));
+    }
+    return result;
   }
 }

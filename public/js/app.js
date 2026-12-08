@@ -56,11 +56,10 @@ function handleAuthError(err) {
 const drawer = $('drawer');
 
 function showView(name) {
-  for (const view of ['list', 'form']) {
-    $(`view-${view}`).hidden = view !== name;
-    if (view === name) $(`nav-${view}`).setAttribute('aria-current', 'page');
-    else $(`nav-${view}`).removeAttribute('aria-current');
-  }
+  for (const view of ['list', 'form']) $(`view-${view}`).hidden = view !== name;
+  if (name === 'list') $('nav-list').setAttribute('aria-current', 'page');
+  else $('nav-list').removeAttribute('aria-current');
+  $('add-book-btn').classList.toggle('active', name === 'form');
   updatePageTitle();
   window.scrollTo({ top: 0 });
   hideBanner();
@@ -106,13 +105,12 @@ drawer.addEventListener('click', (event) => {
 drawer.addEventListener('close', () => $('menu-btn').setAttribute('aria-expanded', 'false'));
 
 $('nav-list').addEventListener('click', () => closeDrawer(() => showView('list')));
-$('nav-form').addEventListener('click', () =>
-  closeDrawer(() => {
-    if (!canEditNow()) return;
-    if (state.editingId === null) resetForm();
-    showView('form');
-  }),
-);
+// Top bar "+": a new book (a book being edited stays open until saved or cancelled).
+$('add-book-btn').addEventListener('click', () => {
+  if (!canEditNow()) return;
+  if (state.editingId === null && $('view-form').hidden) resetForm();
+  showView('form');
+});
 
 // ---------- book list items ----------
 
@@ -584,7 +582,8 @@ $('lookup-isbn').addEventListener('click', async () => {
         skipped.push(fieldLabel(field));
         return;
       }
-      input.value = Array.isArray(value) ? value.join('\n') : value;
+      if (Array.isArray(value)) input.value = value.join('\n');
+      else input.value = CHOICE_FIELDS.includes(field) ? canonicalChoice(field, String(value)) : value;
       filled.push(fieldLabel(field));
     };
     for (const field of ['title', 'subtitle', 'authors', 'publisher', 'publicationYear', 'pageCount', 'language']) {
@@ -654,6 +653,43 @@ function scanErrorText(err) {
   }
 }
 
+// ---- publisher, edition, language: pick a value in use or type a new one ----
+
+const CHOICE_FIELDS = ['publisher', 'edition', 'language'];
+const choices = { publisher: [], edition: [], language: [] };
+const choiceKey = (value) => value.trim().toLowerCase();
+
+/**
+ * Fills the lists under the three fields with the values already in the
+ * catalogue; while editing, without the book itself, so its capitals can be fixed.
+ */
+async function loadChoices(exceptBookId) {
+  const request = (loadChoices.last = Symbol('choices'));
+  let found;
+  try {
+    found = await api.choices(exceptBookId);
+  } catch {
+    return; // the fields still work as plain text
+  }
+  if (request !== loadChoices.last) return; // a newer request (another book) is on its way
+  Object.assign(choices, found);
+  for (const field of CHOICE_FIELDS) {
+    $(`choices-${field}`).replaceChildren(...choices[field].map((value) => el('option', { value })));
+  }
+}
+
+/** "mondadori" -> the "Mondadori" already in use: the same value, whatever the capitals. */
+function canonicalChoice(field, value) {
+  const key = choiceKey(value);
+  if (!key) return value.trim();
+  return choices[field].find((existing) => choiceKey(existing) === key) ?? value.trim();
+}
+
+for (const field of CHOICE_FIELDS) {
+  const input = form.elements[field];
+  input.addEventListener('change', () => (input.value = canonicalChoice(field, input.value)));
+}
+
 function resetForm() {
   form.reset();
   state.editingId = null;
@@ -662,6 +698,7 @@ function resetForm() {
   $('lookup-status').hidden = true;
   showFormErrors([]);
   resetCover();
+  loadChoices();
 }
 
 function fillForm(book) {
@@ -673,6 +710,7 @@ function fillForm(book) {
   form.elements.authors.value = book.authors.join('\n');
   form.elements.volumes.value = book.volumes ?? 1;
   resetCover(book.coverUrl);
+  loadChoices(book.id);
 }
 
 /** Reads the form. Empty fields are left out on insert and cleared (null) on edit. */
@@ -680,7 +718,8 @@ function readForm(forUpdate) {
   const book = {};
   const empty = forUpdate ? null : undefined;
   for (const field of TEXT_FIELDS) {
-    const value = form.elements[field].value.trim();
+    let value = form.elements[field].value.trim();
+    if (CHOICE_FIELDS.includes(field)) value = canonicalChoice(field, value);
     book[field] = value === '' ? empty : value;
   }
   for (const field of NUMBER_FIELDS) {
@@ -764,7 +803,7 @@ $('cancel-edit').addEventListener('click', () => {
 function applyUser(user) {
   auth.user = user?.canEdit ? user : null;
   const canEdit = Boolean(auth.user);
-  $('nav-form').hidden = !canEdit;
+  $('add-book-btn').hidden = !canEdit;
   for (const node of document.querySelectorAll('.editor-only')) node.hidden = !canEdit;
   $('drawer-user').hidden = !canEdit;
   $('user-email').textContent = auth.user?.email ?? '';
