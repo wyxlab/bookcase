@@ -673,9 +673,8 @@ async function loadChoices(exceptBookId) {
   }
   if (request !== loadChoices.last) return; // a newer request (another book) is on its way
   Object.assign(choices, found);
-  for (const field of CHOICE_FIELDS) {
-    $(`choices-${field}`).replaceChildren(...choices[field].map((value) => el('option', { value })));
-  }
+  // A field already being typed in gets the new suggestions at once.
+  for (const field of CHOICE_FIELDS) if (document.activeElement === form.elements[field]) suggest[field]();
 }
 
 /** "mondadori" -> the "Mondadori" already in use: the same value, whatever the capitals. */
@@ -685,10 +684,97 @@ function canonicalChoice(field, value) {
   return choices[field].find((existing) => choiceKey(existing) === key) ?? value.trim();
 }
 
-for (const field of CHOICE_FIELDS) {
-  const input = form.elements[field];
-  input.addEventListener('change', () => (input.value = canonicalChoice(field, input.value)));
+/** The values containing the typed text (case ignored), those starting with it first. */
+function matchingChoices(field, text) {
+  const key = choiceKey(text);
+  const found = choices[field].filter((value) => choiceKey(value).includes(key));
+  return [...found.filter((v) => choiceKey(v).startsWith(key)), ...found.filter((v) => !choiceKey(v).startsWith(key))];
 }
+
+/** A value with the typed part in bold. */
+function highlighted(value, text) {
+  const key = choiceKey(text);
+  const at = key ? value.toLowerCase().indexOf(key) : -1;
+  if (at < 0) return [value];
+  return [value.slice(0, at), el('strong', { textContent: value.slice(at, at + key.length) }), value.slice(at + key.length)];
+}
+
+/**
+ * Suggestion list under a field: opens on focus and while typing, shows the
+ * matching values in use; a tap (or arrows + Enter) picks one. Anything else
+ * typed is kept as a new value.
+ */
+const suggest = {};
+function setupSuggestions(field) {
+  const input = form.elements[field];
+  const list = $(`choices-${field}`);
+  let items = [];
+  let active = -1;
+
+  const close = () => {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    active = -1;
+  };
+  const highlight = () => {
+    list.querySelectorAll('[role=option]').forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    const current = list.children[active];
+    if (current) {
+      input.setAttribute('aria-activedescendant', current.id);
+      current.scrollIntoView({ block: 'nearest' });
+    } else input.removeAttribute('aria-activedescendant');
+  };
+  const open = () => {
+    items = matchingChoices(field, input.value);
+    // Nothing to offer, or only exactly what is already written: no list.
+    if (!items.length || (items.length === 1 && items[0] === input.value.trim())) return close();
+    active = -1;
+    list.replaceChildren(
+      ...items.map((value, i) =>
+        el('li', { id: `choices-${field}-${i}`, role: 'option', className: 'combo-option' }, ...highlighted(value, input.value)),
+      ),
+    );
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    highlight();
+  };
+  const pick = (value) => {
+    input.value = value;
+    close();
+  };
+  suggest[field] = open;
+
+  input.addEventListener('focus', open);
+  input.addEventListener('input', open);
+  input.addEventListener('blur', () => {
+    close();
+    input.value = canonicalChoice(field, input.value);
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (list.hidden) open();
+      if (list.hidden) return;
+      event.preventDefault();
+      active = event.key === 'ArrowDown' ? Math.min(active + 1, items.length - 1) : Math.max(active - 1, -1);
+      highlight();
+    } else if (event.key === 'Enter' && !list.hidden && active >= 0) {
+      event.preventDefault(); // pick, don't save the form
+      pick(items[active]);
+    } else if (event.key === 'Escape' && !list.hidden) {
+      event.preventDefault();
+      close();
+    }
+  });
+  // Keep the focus in the field while tapping a suggestion.
+  list.addEventListener('pointerdown', (event) => event.preventDefault());
+  list.addEventListener('click', (event) => {
+    event.preventDefault(); // the field's label must not react
+    const option = event.target.closest('[role=option]');
+    if (option) pick(items[[...list.children].indexOf(option)]);
+  });
+}
+for (const field of CHOICE_FIELDS) setupSuggestions(field);
 
 function resetForm() {
   form.reset();

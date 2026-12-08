@@ -138,11 +138,11 @@
           <button type="button" id="lookup-isbn" data-i18n="form.lookup">Look up online</button>
         </div>
         <p id="lookup-status" class="full muted lookup-status" aria-live="polite" hidden></p>
-        <!-- Publisher, edition, language: pick a value already in use or type a new one (lists filled by app.js). -->
-        <label><span data-i18n="field.publisher">Publisher</span> <input name="publisher" maxlength="300" list="choices-publisher" autocomplete="off"></label>
+        <!-- Publisher, edition, language: suggestions from the values in use while typing; a new value can be typed (app.js). -->
+        <label><span data-i18n="field.publisher">Publisher</span> <span class="combo"><input name="publisher" maxlength="300" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choices-publisher"><ul id="choices-publisher" class="combo-list" role="listbox" hidden></ul></span></label>
         <label><span data-i18n="field.publicationYear">Year published</span> <input name="publicationYear" type="number" inputmode="numeric"></label>
-        <label><span data-i18n="field.edition">Edition</span> <input name="edition" maxlength="100" list="choices-edition" autocomplete="off"></label>
-        <label><span data-i18n="field.language">Language</span> <input name="language" maxlength="50" placeholder="English" data-i18n-attr="placeholder:form.languagePlaceholder" list="choices-language" autocomplete="off"></label>
+        <label><span data-i18n="field.edition">Edition</span> <span class="combo"><input name="edition" maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choices-edition"><ul id="choices-edition" class="combo-list" role="listbox" hidden></ul></span></label>
+        <label><span data-i18n="field.language">Language</span> <span class="combo"><input name="language" maxlength="50" placeholder="English" data-i18n-attr="placeholder:form.languagePlaceholder" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choices-language"><ul id="choices-language" class="combo-list" role="listbox" hidden></ul></span></label>
         <label><span data-i18n="field.genre">Genre</span> <input name="genre" maxlength="100"></label>
         <label><span data-i18n="field.pageCount">Pages</span> <input name="pageCount" type="number" min="1" inputmode="numeric"></label>
         <label><span data-i18n="field.volumes">Volumes</span> <input name="volumes" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric"></label>
@@ -166,9 +166,6 @@
             </div>
           </div>
         </fieldset>
-        <datalist id="choices-publisher"></datalist>
-        <datalist id="choices-edition"></datalist>
-        <datalist id="choices-language"></datalist>
         <ul id="form-errors" class="form-errors" hidden></ul>
         <div class="actions full">
           <button type="button" id="cancel-edit" hidden data-i18n="form.cancel">Cancel</button>

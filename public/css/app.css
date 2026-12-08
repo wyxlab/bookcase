@@ -107,6 +107,35 @@ h2 { margin: 0 0 0.75rem; font-size: 1.35rem; }
 .add-btn { color: var(--accent); }
 .add-btn.active { background: var(--accent-soft); }
 
+/* Suggestions under publisher, edition, language */
+.combo { position: relative; display: block; }
+.combo input { width: 100%; }
+.combo-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+}
+.combo-option {
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.combo-option strong { color: var(--accent); }
+.combo-option:hover, .combo-option[aria-selected="true"] { background: var(--accent-soft); }
+
 .user-badge {
   width: 36px;
   height: 36px;

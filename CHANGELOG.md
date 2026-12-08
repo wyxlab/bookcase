@@ -6,6 +6,12 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-08
+
+### Fixed
+
+- The publisher, edition and language suggestions now work on phones and in the Android app: while you type, a list under the field shows the values in use that contain the text (those starting with it first); tap one, or use the arrows and Enter, to pick it, or keep typing for a new value.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added
@@ -119,7 +125,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/wyxlab/bookcase/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/wyxlab/bookcase/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/wyxlab/bookcase/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/wyxlab/bookcase/compare/v0.5.0...v0.5.1
