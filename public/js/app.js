@@ -160,18 +160,20 @@ function renderBook(book) {
 /** Languages the chart shows each in its own colour; past that, the least used share one. */
 const CHART_SERIES = 8;
 
-/** A book's language, without regard to case or spaces; '' when none is given. */
-const languageKey = (book) => book.language?.trim().toLowerCase() ?? '';
+/** A book's value of a text field, without regard to case or spaces; '' when none is given. */
+const valueKey = (book, field) => book[field]?.trim().toLowerCase() ?? '';
+const languageKey = (book) => valueKey(book, 'language');
 
 /**
- * Every language in the books, each on its own (capitals don't matter; the most
- * used spelling names it). Most books first; books with no language last.
+ * Every value of a text field in the books (language, publisher), each on its
+ * own: capitals don't matter, and the most used spelling names it. Most books
+ * first; the books with no value last, named by the noneKey translation.
  */
-function languageSeries(books) {
+function valueSeries(books, field, noneKey) {
   const byKey = new Map();
   for (const book of books) {
-    const key = languageKey(book);
-    const spelling = book.language?.trim() ?? '';
+    const key = valueKey(book, field);
+    const spelling = book[field]?.trim() ?? '';
     if (!byKey.has(key)) byKey.set(key, { key, total: 0, spellings: new Map() });
     const entry = byKey.get(key);
     entry.total += 1;
@@ -180,26 +182,55 @@ function languageSeries(books) {
   const name = (entry) =>
     [...entry.spellings].sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1))[0][0];
   return [...byKey.values()]
-    .map((entry) => ({ key: entry.key, total: entry.total, label: entry.key ? name(entry) : t('report.noLanguage') }))
+    .map((entry) => ({ key: entry.key, total: entry.total, label: entry.key ? name(entry) : t(noneKey) }))
     .sort((a, b) => (a.key === '') - (b.key === '') || b.total - a.total || a.label.localeCompare(b.label));
 }
 
 /** Every book, read again each time the section opens, so the figures are current. */
 async function loadReports() {
-  const container = $('report-lang-year');
-  container.setAttribute('aria-busy', 'true');
+  const section = $('view-reports');
+  section.setAttribute('aria-busy', 'true');
   try {
     state.reportBooks = await fetchAllBooks();
     renderReports();
   } catch (err) {
     showBanner(errorText(err));
   } finally {
-    container.removeAttribute('aria-busy');
+    section.removeAttribute('aria-busy');
   }
 }
 
 function renderReports() {
-  if (state.reportBooks) renderLanguageYearReport(state.reportBooks);
+  if (!state.reportBooks) return;
+  renderLanguageYearReport(state.reportBooks);
+  renderPublisherReport(state.reportBooks);
+}
+
+/** Books per publisher: most books first, no publisher last, with the total. */
+function renderPublisherReport(books) {
+  const container = $('report-publisher');
+  if (!books.length) {
+    container.replaceChildren(el('p', { className: 'empty muted', textContent: t('all.empty') }));
+    return;
+  }
+  const series = valueSeries(books, 'publisher', 'report.noPublisher');
+  const row = (label, n) => el('tr', {}, el('th', { scope: 'row', textContent: label }), el('td', { textContent: String(n) }));
+  // One colour: the bar's name says which publisher; "no publisher" is grey.
+  const groups = [
+    { label: t('report.books'), color: 's1' },
+    { label: t('report.noPublisher'), color: 'none' },
+  ];
+  const chartRows = series.map((s) => ({ label: s.label, counts: s.key ? [s.total, 0] : [0, s.total], tip: `${s.label}: ${s.total}` }));
+  container.replaceChildren(
+    barChart(groups, chartRows, { legend: false }),
+    el(
+      'table',
+      { className: 'report-table' },
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: t('field.publisher') }), el('th', { scope: 'col', textContent: t('report.books') }))),
+      el('tbody', {}, ...series.map((s) => row(s.label, s.total))),
+      el('tfoot', {}, row(t('report.total'), books.length)),
+    ),
+  );
 }
 
 /** Books per year of publication and language, with totals. Newest year first; no year last. */
@@ -209,7 +240,7 @@ function renderLanguageYearReport(books) {
     container.replaceChildren(el('p', { className: 'empty muted', textContent: t('all.empty') }));
     return;
   }
-  const series = languageSeries(books);
+  const series = valueSeries(books, 'language', 'report.noLanguage');
   const byYear = new Map();
   for (const book of books) {
     const year = book.publicationYear ?? null;
@@ -241,7 +272,7 @@ function renderLanguageYearReport(books) {
   const head = (text) => el('th', { scope: 'col', textContent: text });
   const totals = new Map(series.map((s) => [s.key, s.total]));
   container.replaceChildren(
-    languageYearChart(groups, chartRows),
+    barChart(groups, chartRows),
     el(
       'div',
       { className: 'report-scroll' },
@@ -257,10 +288,12 @@ function renderLanguageYearReport(books) {
 }
 
 /**
- * One horizontal stacked bar per year, a segment per language group, the same
- * order as the table, which stays as the exact view. Hover or tap a row for its figures.
+ * Horizontal bars, one per row ({ label, counts, tip? }), stacked with a
+ * segment per group ({ label, color }) and the row's total at the end, in the
+ * order of the report's table, which stays as the exact view (and the one
+ * screen readers get). Hover or tap a bar for its figures. Every report has one.
  */
-function languageYearChart(groups, rows) {
+function barChart(groups, rows, { legend = true } = {}) {
   const max = Math.max(...rows.map((r) => r.counts.reduce((a, b) => a + b, 0)));
   const tip = el('div', { className: 'chart-tip', role: 'status', hidden: true });
   const tipText = (r, total) =>
@@ -286,7 +319,7 @@ function languageYearChart(groups, rows) {
     );
     const show = () => {
       for (const other of bars) other.classList.toggle('dim', other !== row);
-      tip.textContent = `${r.label}: ${tipText(r, total)}`;
+      tip.textContent = r.tip ?? `${r.label}: ${tipText(r, total)}`;
       tip.hidden = false;
     };
     row.addEventListener('pointerenter', show);
@@ -303,7 +336,7 @@ function languageYearChart(groups, rows) {
   return el(
     'figure',
     { className: 'chart' },
-    el('div', { className: 'chart-legend' }, ...groups.map(key)),
+    legend ? el('div', { className: 'chart-legend' }, ...groups.map(key)) : null,
     // The table below gives the same figures to screen readers.
     el('div', { ariaHidden: 'true' }, chart),
     tip,

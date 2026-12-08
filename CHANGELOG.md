@@ -6,6 +6,16 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-08
+
+### Added
+
+- *Books by publisher* report: how many books each publisher has (capitals don't matter), most first, with the total; a bar chart above the table.
+
+### Fixed
+
+- In the report charts every bar starts at the same place; a longer name (such as "No year") no longer pushes its bar to the right.
+
 ## [0.8.1] - 2026-12-08
 
 ### Changed
@@ -164,7 +174,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/wyxlab/bookcase/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/wyxlab/bookcase/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/wyxlab/bookcase/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/wyxlab/bookcase/compare/v0.7.1...v0.7.2

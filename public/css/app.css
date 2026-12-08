@@ -515,6 +515,7 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
+.report + .report { margin-top: 1.25rem; }
 .report h2 { margin-bottom: 0.25rem; }
 .report-note { margin: 0 0 1rem; font-size: 0.85rem; }
 .report-scroll { overflow-x: auto; }
@@ -560,10 +561,13 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .chart .s7 { background: var(--s7); }
 .chart .s8 { background: var(--s8); }
 .chart .none { background: var(--s-none); }
-.chart-rows { display: grid; gap: 4px; }
+/* One label column for all the bars (as wide as the longest name, at most 40%),
+   so every bar starts at the same place. */
+.chart-rows { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 0; }
 .chart-row {
   display: grid;
-  grid-template-columns: minmax(3.2rem, max-content) 1fr;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
   gap: 0.6rem;
   padding: 2px 0;
@@ -571,7 +575,15 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
   transition: opacity 0.15s;
 }
 .chart-row.dim { opacity: 0.45; }
-.chart-label { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart-label {
+  min-width: 3.2rem;
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* The total sits right after its bar. */
 .chart-track { display: flex; align-items: center; gap: 0.4rem; }
 /* Square where the bar starts, 4px round at its free end; 2px surface gap between segments. */
