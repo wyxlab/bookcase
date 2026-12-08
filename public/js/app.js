@@ -119,6 +119,7 @@ function renderBook(book) {
     book.publicationYear,
     book.volumes > 1 && t('book.volumes', { n: book.volumes }),
     book.publisher,
+    book.edition,
     book.location && `📍 ${book.location}`,
   ].filter(Boolean).join(' · ');
   const thumb = book.coverUrl

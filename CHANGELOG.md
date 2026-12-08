@@ -6,6 +6,12 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
+### Changed
+
+- The book list shows the edition too, after the publisher.
+
 ## [0.7.0] - 2026-12-08
 
 ### Changed
@@ -131,7 +137,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/wyxlab/bookcase/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/wyxlab/bookcase/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/wyxlab/bookcase/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/wyxlab/bookcase/compare/v0.5.2...v0.6.0
