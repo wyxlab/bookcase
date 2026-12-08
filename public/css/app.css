@@ -526,22 +526,40 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
   white-space: nowrap;
 }
 .report-table th:first-child { text-align: left; }
-.report-table thead th { font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: normal; vertical-align: bottom; }
+.report-table thead th { font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: normal; word-break: keep-all; vertical-align: bottom; }
+/* In a wide table the year stays in view while the languages scroll sideways. */
+.report-table th:first-child { position: sticky; left: 0; background: var(--surface); }
 .report-table tbody th { font-weight: 500; }
 .report-table td.zero { color: var(--muted); }
 .report-table tfoot th, .report-table tfoot td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
 
 /* Report chart: horizontal stacked bars. Series colours are checked for
    colour-blind separation in both themes; the table keeps the exact numbers. */
-.chart { --series-chinese: #257de0; --series-other: #f47230; margin: 0 0 1.25rem; }
+.chart {
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --s-none: #b4b9c0; /* books with no language */
+  margin: 0 0 1.25rem;
+}
 @media (prefers-color-scheme: dark) {
-  .chart { --series-chinese: #338ced; --series-other: #e76624; }
+  .chart {
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --s-none: #5d636c;
+  }
 }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-bottom: 0.75rem; font-size: 0.85rem; }
 .chart-key { display: inline-flex; align-items: center; gap: 0.4rem; }
 .chart-swatch { width: 12px; height: 12px; border-radius: 3px; }
-.chart-swatch.chinese, .chart-seg.chinese { background: var(--series-chinese); }
-.chart-swatch.other, .chart-seg.other { background: var(--series-other); }
+.chart .s1 { background: var(--s1); }
+.chart .s2 { background: var(--s2); }
+.chart .s3 { background: var(--s3); }
+.chart .s4 { background: var(--s4); }
+.chart .s5 { background: var(--s5); }
+.chart .s6 { background: var(--s6); }
+.chart .s7 { background: var(--s7); }
+.chart .s8 { background: var(--s8); }
+.chart .none { background: var(--s-none); }
 .chart-rows { display: grid; gap: 4px; }
 .chart-row {
   display: grid;
