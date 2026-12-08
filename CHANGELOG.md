@@ -6,10 +6,14 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-08
+
 ### Added
+
 - Publisher, Edition and Language in the book form offer the values already in use; a new value can still be typed.
 
 ### Changed
+
 - "Add a book" is a + button in the top bar instead of a menu item.
 - Publisher, edition and language values that differ only in capitals are the same value: a book is saved with the spelling already in the catalogue.
 
@@ -115,7 +119,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/wyxlab/bookcase/compare/v0.5.2...v0.6.0
 [0.5.2]: https://github.com/wyxlab/bookcase/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/wyxlab/bookcase/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/wyxlab/bookcase/compare/v0.4.0...v0.5.0
