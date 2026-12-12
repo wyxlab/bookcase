@@ -5,6 +5,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const { version } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+
+// No part of the version may end in 4 (rule in CLAUDE.md): npm run bump skips them.
+if (version.split('-')[0].split('.').some((part) => Number(part) % 10 === 4)) {
+  console.error(`Version ${version} has a part ending in 4, which is never used. Put the previous version back in package.json and run: npm run bump -- major|minor|patch`);
+  process.exit(1);
+}
 const target = new URL('public/js/version.js', root);
 writeFileSync(
   target,

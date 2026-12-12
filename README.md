@@ -415,6 +415,10 @@ Versions follow [Semantic Versioning](https://semver.org/), `MAJOR.MINOR.PATCH`:
 | New feature that keeps the API and the data compatible | MINOR | 0.1.1 → 0.2.0 |
 | Change that breaks the API, or needs a manual step to upgrade | MAJOR | 0.9.0 → 1.0.0 |
 
+**No part of the version ever ends in 4**: 4, 14, 24… are skipped, so a
+patch after 0.13.3 is 0.13.5, a minor after 0.13.1 is 0.15.0, and a major
+after 3.x is 5.0.0. `npm run bump` does the skipping.
+
 While the version starts with `0.`, the app is still taking shape; go to
 `1.0.0` when it is in everyday use (for example on the phone). A new database
 migration is a MINOR change when `npm run migrate` applies it by itself.
@@ -430,11 +434,12 @@ migration is a MINOR change when `npm run migrate` applies it by itself.
   a new version heading with today's date, then run
 
   ```sh
-  npm version minor     # or patch / major
+  npm run bump -- minor     # or patch / major; skips numbers ending in 4
   git push --follow-tags
   ```
 
-  `npm version` sets the version in `package.json`, regenerates
+  `npm run bump` works out the next version and passes it to `npm version`,
+  which sets the version in `package.json`, regenerates
   `public/js/version.js` (and the Android `versionName`/`versionCode` once
   `android/` exists), commits, and tags the commit `v0.2.0`.
 - If you change `version` in `package.json` by hand, run
@@ -451,6 +456,7 @@ public/brand/        WyxLab logos (SVG): wordmark (light, dark), WL mark, app ic
                      (white, navy), favicon; public/icons/icon.svg is the navy icon
 public/vendor/       browser libraries copied from node_modules (npm run vendor)
 scripts/             sync-version.mjs (copies the version to the page and Android),
+                     bump.mjs (next version, skipping numbers ending in 4),
                      copy-vendor.mjs (fills public/vendor)
 src/
   server.ts          entry point: env, DB pool, HTTP server

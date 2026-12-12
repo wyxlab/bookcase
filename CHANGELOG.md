@@ -6,6 +6,10 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Version numbers never end in 4: 4, 14, 24… are skipped in the major, minor and patch numbers alike (so the next minor version is 0.15.0). `npm run bump -- major|minor|patch` works out the next version and runs `npm version` with it; `npm version` alone is refused for such a number.
+
 ## [0.13.1] - 2026-12-12
 
 ### Changed
