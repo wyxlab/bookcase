@@ -589,27 +589,100 @@ function renderAllBooks() {
   $('all-count').textContent = filtering(f) ? t('filter.count', { n: books.length, total }) : t('all.count', { n: total });
 
   const empty = () => el('p', { className: 'empty muted', textContent: t(total === 0 ? 'all.empty' : 'list.empty') });
-  if (books.length === 0) return container.replaceChildren(empty());
+  // One tab per language (capitals don't matter), the languages with the most
+  // books in the whole catalogue first, so the tabs don't move while filtering;
+  // no language last, then All. Each tab shows how many books match.
+  const languages = valueSeries(state.allBooks, 'language', 'report.noLanguage');
+  const tabs = [...languages.map((s) => ({ key: s.key, label: s.label })), { key: ALL_LANGUAGES, label: t('all.allLanguages') }];
+  if (!tabs.some((tab) => tab.key === state.languageTab)) state.languageTab = tabs[0].key;
+  const shown = state.languageTab === ALL_LANGUAGES ? books : books.filter((book) => languageKey(book) === state.languageTab);
+  const counts = new Map();
+  for (const book of books) counts.set(languageKey(book), (counts.get(languageKey(book)) ?? 0) + 1);
+  counts.set(ALL_LANGUAGES, books.length);
+  renderLanguageTabs(tabs, counts);
+  showSelectedLanguageTab();
 
-  // Grouped by the book's language (capitals don't matter), in the chosen order
-  // inside each group. The languages with the most books in the whole catalogue
-  // come first, so the groups don't move while filtering; no language last.
-  const groups = new Map(valueSeries(state.allBooks, 'language', 'report.noLanguage').map((s) => [s.key, { label: s.label, books: [] }]));
-  for (const book of books) groups.get(languageKey(book))?.books.push(book);
-  const sections = [...groups.values()]
-    .filter((group) => group.books.length)
-    .map((group) =>
+  if (shown.length === 0 && books.length > 0) {
+    // Nothing in this language, but matches in others: say so, with a way to see them.
+    const language = tabs.find((tab) => tab.key === state.languageTab).label;
+    return container.replaceChildren(
       el(
-        'section',
-        { className: 'book-group' },
-        el('h3', {}, group.label, el('span', { className: 'book-group-count', textContent: String(group.books.length) })),
-        state.allView === 'grid'
-          ? el('ul', { className: 'cover-grid' }, ...group.books.map(renderCoverCard))
-          : el('ul', { className: 'book-list' }, ...group.books.map(renderBook)),
+        'p',
+        { className: 'empty muted' },
+        t('all.noneInLanguage', { language }),
+        ' ',
+        el('button', { type: 'button', className: 'link-btn', textContent: t('all.seeAll', { n: books.length }), onclick: () => chooseLanguage(ALL_LANGUAGES) }),
       ),
     );
-  container.replaceChildren(...sections);
+  }
+  if (shown.length === 0) return container.replaceChildren(empty());
+  container.replaceChildren(
+    state.allView === 'grid'
+      ? el('ul', { className: 'cover-grid' }, ...shown.map(renderCoverCard))
+      : el('ul', { className: 'book-list' }, ...shown.map(renderBook)),
+  );
 }
+
+// The book list's language tabs; the choice is remembered on this device.
+const ALL_LANGUAGES = '*all*';
+const LANGUAGE_TAB_KEY = 'bookcase.languageTab';
+state.languageTab = localStorage.getItem(LANGUAGE_TAB_KEY);
+
+function renderLanguageTabs(tabs, counts) {
+  const box = $('language-tabs');
+  box.hidden = tabs.length < 2;
+  box.replaceChildren(
+    ...tabs.map((tab, i) => {
+      const selected = tab.key === state.languageTab;
+      const n = counts.get(tab.key) ?? 0;
+      const button = el(
+        'button',
+        {
+          type: 'button',
+          role: 'tab',
+          id: `language-tab-${i}`,
+          className: n ? '' : 'none',
+          ariaSelected: String(selected),
+          tabIndex: selected ? 0 : -1,
+          onclick: () => chooseLanguage(tab.key),
+        },
+        tab.label,
+        el('span', { className: 'tab-count', textContent: String(n) }),
+      );
+      if (selected) $('all-books').setAttribute('aria-labelledby', button.id);
+      return button;
+    }),
+  );
+}
+
+// Scroll the language row sideways, only as far as needed, to show the chosen tab.
+function showSelectedLanguageTab() {
+  const box = $('language-tabs');
+  const tab = box.querySelector('[aria-selected="true"]');
+  if (!tab || box.hidden) return;
+  const left = tab.offsetLeft - box.offsetLeft;
+  const right = left + tab.offsetWidth;
+  if (left < box.scrollLeft) box.scrollLeft = left - 8;
+  else if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth + 8;
+}
+
+function chooseLanguage(key) {
+  state.languageTab = key;
+  localStorage.setItem(LANGUAGE_TAB_KEY, key);
+  renderAllBooks();
+}
+
+// Arrow keys, Home and End move between the language tabs.
+$('language-tabs').addEventListener('keydown', (event) => {
+  const buttons = [...$('language-tabs').querySelectorAll('[role="tab"]')];
+  const current = buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+  const last = buttons.length - 1;
+  const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: last }[event.key];
+  if (next === undefined) return;
+  event.preventDefault();
+  buttons[(next + buttons.length) % buttons.length].click();
+  $('language-tabs').querySelector('[aria-selected="true"]')?.focus();
+});
 
 setAllView(state.allView);
 

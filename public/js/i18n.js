@@ -70,6 +70,10 @@ const en = {
   'all.showList': 'Show as a list',
   'all.count': ({ n }) => (n === 1 ? '1 book in the library' : `${n} books in the library`),
   'all.empty': 'The library is empty.',
+  'all.languages': 'Languages',
+  'all.allLanguages': 'All',
+  'all.noneInLanguage': 'No books found in {language}.',
+  'all.seeAll': ({ n }) => (n === 1 ? 'See the 1 in All' : `See the ${n} in All`),
 
   'field.title': 'Title',
   'field.subtitle': 'Subtitle',
@@ -232,6 +236,10 @@ const it = {
   'all.showList': 'Mostra come elenco',
   'all.count': ({ n }) => (n === 1 ? '1 libro in libreria' : `${n} libri in libreria`),
   'all.empty': 'La libreria è vuota.',
+  'all.languages': 'Lingue',
+  'all.allLanguages': 'Tutte',
+  'all.noneInLanguage': 'Nessun libro trovato in {language}.',
+  'all.seeAll': ({ n }) => (n === 1 ? 'Vedi quello in Tutte' : `Vedi i ${n} in Tutte`),
 
   'field.title': 'Titolo',
   'field.subtitle': 'Sottotitolo',
@@ -394,6 +402,10 @@ const zhCN = {
   'all.showList': '以列表显示',
   'all.count': ({ n }) => `书库中共有 ${n} 本书`,
   'all.empty': '书库是空的。',
+  'all.languages': '语言',
+  'all.allLanguages': '全部',
+  'all.noneInLanguage': '在{language}中未找到图书。',
+  'all.seeAll': ({ n }) => `在“全部”中查看 ${n} 本`,
 
   'field.title': '书名',
   'field.subtitle': '副标题',

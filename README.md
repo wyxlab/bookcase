@@ -192,11 +192,12 @@ remembered on the device. See
   (*Add a book*, editors only), the language (🌐) and a signed-in editor's
   initial.
 - **Books** (everyone), titled 闲人书屋 in the top bar:
-  - The page opens on the whole catalogue grouped by the books' language
+  - The page opens on the catalogue with a **tab per language** at the top
     (capitals don't matter; the language with the most books first, books with
-    no language last), each group with its number of books and sorted A–Z by
-    title inside, as a list or a grid of covers; books without a cover get a
-    coloured placeholder.
+    no language last, then **All**), each with its number of books, on one
+    row that scrolls sideways when they don't fit. The list
+    shows the chosen tab, A–Z by title, as a list or a grid of covers; books
+    without a cover get a coloured placeholder. The chosen tab is remembered.
   - One row above it holds three controls, all 36 px tall:
     - the **filter box**, which narrows the list as you type (title, subtitle,
       authors, publisher, genre, location, notes, ISBN in either form, with

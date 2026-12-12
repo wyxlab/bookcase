@@ -121,7 +121,9 @@
         </div>
       </form>
 
-      <div id="all-books"></div>
+      <!-- One tab per language (most books first), then All; the list shows the chosen one. -->
+      <div id="language-tabs" class="pill-tabs" role="tablist" aria-label="Languages" data-i18n-attr="aria-label:all.languages" hidden></div>
+      <div id="all-books" role="tabpanel"></div>
     </section>
 
     <!-- Insert / edit form (editors only) -->

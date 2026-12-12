@@ -413,19 +413,6 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 
 /* Whole catalogue */
 
-/* One group per language: a heading with the number of books, then its books. */
-.book-group { margin-bottom: 1.5rem; }
-.book-group h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  margin: 0 0 0.6rem;
-  padding-bottom: 0.25rem;
-  font-size: 1.4rem;
-  color: var(--accent-strong);
-  border-bottom: 1px solid var(--border);
-}
-.book-group-count { font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 
 /* Grid of covers, like books facing out on a shelf */
 .cover-grid {
@@ -499,8 +486,8 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .report-more { margin-top: 0.6rem; }
 
 /* Report tabs: all in view, on a second line when they don't fit on one. */
-.report-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
-.report-tabs [role="tab"] {
+.report-tabs, .pill-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+.report-tabs [role="tab"], .pill-tabs [role="tab"] {
   flex: 0 0 auto;
   min-height: 36px;
   padding: 0 0.95rem;
@@ -513,7 +500,22 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
   font-weight: 500;
   cursor: pointer;
 }
-.report-tabs [role="tab"][aria-selected="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+.report-tabs [role="tab"][aria-selected="true"], .pill-tabs [role="tab"][aria-selected="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+/* Language tabs: the number of matching books after the name; a language with none fades. */
+.pill-tabs [role="tab"] { display: inline-flex; align-items: center; gap: 0.4rem; }
+/* Language tabs stay on one row and scroll sideways; the half-hidden last tab shows there are more. */
+.pill-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px; /* room for the focus ring */
+  margin: -2px -2px calc(1rem - 2px);
+}
+.pill-tabs::-webkit-scrollbar { display: none; }
+.pill-tabs .tab-count { font-size: 0.8rem; font-weight: 600; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.pill-tabs [role="tab"].none:not([aria-selected="true"]) { opacity: 0.5; }
 
 /* Report chart: horizontal stacked bars. Series colours are checked for
    colour-blind separation in both themes; the table keeps the exact numbers. */
