@@ -6,6 +6,12 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-12
+
+### Changed
+
+- New icons for *Books* and *Reports* in the side menu: line drawings (books on a shelf, a report sheet with bars) instead of emoji. They take the text colour, so they follow the light or dark theme and the selected section, and look the same on every device.
+
 ## [0.13.0] - 2026-12-12
 
 ### Changed
@@ -210,7 +216,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/wyxlab/bookcase/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/wyxlab/bookcase/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/wyxlab/bookcase/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/wyxlab/bookcase/compare/v0.10.0...v0.11.0
