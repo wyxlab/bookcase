@@ -6,6 +6,14 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-12
+
+### Changed
+
+- The book list is grouped by the books' language instead of by first letter: a heading per language with its number of books, the language with the most books first, books with no language last; inside each group the chosen order (A–Z by title by default). The letter row at the top is gone. Grouped the same way in the covers view.
+- One sign-in a day: after the Google sign-in the server gives a session (`POST /api/session`) that lasts until midnight on your device, at most 24 hours. It is kept on the device, so closing the browser or the installed app no longer signs you out (before, the sign-in lasted about an hour and ended with the tab). *Sign out* still ends it at once.
+- New setting `SESSION_SECRET`, which signs the sessions. `deploy/update.sh` adds one to the server's settings file the first time; without it every restart signs the editors out.
+
 ## [0.11.0] - 2026-12-12
 
 ### Changed
@@ -196,7 +204,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/wyxlab/bookcase/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/wyxlab/bookcase/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/wyxlab/bookcase/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/wyxlab/bookcase/compare/v0.8.1...v0.9.0

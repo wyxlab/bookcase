@@ -33,6 +33,10 @@ const EnvSchema = z
     // OAuth client ID(s) from Google Cloud Console (comma-separated, e.g. web + Android).
     // Without one, nobody can sign in and all changes to the catalogue are refused.
     GOOGLE_CLIENT_ID: commaList(''),
+    // Signs the editors' daily sessions (sign in once a day). Long and random, e.g.
+    // "openssl rand -hex 32". Without it a random one is made at every start, so a
+    // restart (an update) signs everyone out.
+    SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters').optional(),
     // Google accounts allowed to add, edit and delete books.
     ALLOWED_EMAILS: commaList('').transform((emails) => emails.map((e) => e.toLowerCase())),
     // Optional Google Books API key for the ISBN lookup (keyless calls share a tiny quota).

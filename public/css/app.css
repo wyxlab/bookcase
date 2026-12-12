@@ -413,41 +413,19 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 
 /* Whole catalogue */
 
-.letter-index {
-  position: sticky;
-  top: calc(64px + env(safe-area-inset-top));
-  z-index: 5;
+/* One group per language: a heading with the number of books, then its books. */
+.book-group { margin-bottom: 1.5rem; }
+.book-group h3 {
   display: flex;
-  /* One row: when the letters don't fit, the row scrolls sideways. */
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  gap: 0.3rem;
-  margin: 0.25rem 0 1rem;
-  padding: 0.4rem 0;
-  background: var(--bg);
-}
-.letter-index::-webkit-scrollbar { display: none; }
-.letter-index button {
-  flex: 0 0 auto;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0 0.4rem;
-  border-radius: 999px;
-  font-family: var(--serif);
-  font-weight: 600;
-  color: var(--accent-strong);
-}
-.letter-group { scroll-margin-top: 120px; margin-bottom: 1.5rem; }
-.letter-anchor { scroll-margin-top: 130px; }
-.letter-group h3 {
+  align-items: baseline;
+  gap: 0.5rem;
   margin: 0 0 0.6rem;
   padding-bottom: 0.25rem;
   font-size: 1.4rem;
   color: var(--accent-strong);
   border-bottom: 1px solid var(--border);
 }
+.book-group-count { font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 
 /* Grid of covers, like books facing out on a shelf */
 .cover-grid {

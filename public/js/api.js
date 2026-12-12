@@ -1,5 +1,7 @@
 const STORAGE_KEY = 'bookcase.apiBaseUrl';
-const TOKEN_KEY = 'bookcase.idToken';
+const TOKEN_KEY = 'bookcase.session';
+// Before 0.12 the (hourly) Google token was kept for the tab only.
+sessionStorage.removeItem('bookcase.idToken');
 
 export function getApiBaseUrl() {
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -11,8 +13,10 @@ export function setApiBaseUrl(url) {
   localStorage.setItem(STORAGE_KEY, url.trim());
 }
 
-// ---------- Google sign-in token ----------
-// The Google ID token is kept for this browser tab only and dropped when it expires.
+// ---------- sign-in session ----------
+// After a Google sign-in the server gives a session that lasts until midnight
+// (POST /api/session). It is kept on the device, so closing the app or the
+// browser doesn't sign you out, and dropped when it expires.
 
 function tokenExpiry(token) {
   try {
@@ -30,15 +34,15 @@ export function tokenExpiresAt() {
 }
 
 export function getToken() {
-  const token = sessionStorage.getItem(TOKEN_KEY);
+  const token = localStorage.getItem(TOKEN_KEY);
   if (token && tokenExpiry(token) > Date.now() + 30_000) return token;
-  if (token) sessionStorage.removeItem(TOKEN_KEY);
+  if (token) localStorage.removeItem(TOKEN_KEY);
   return null;
 }
 
 export function setToken(token) {
-  if (token) sessionStorage.setItem(TOKEN_KEY, token);
-  else sessionStorage.removeItem(TOKEN_KEY);
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
 }
 
 export class ApiError extends Error {
@@ -56,12 +60,12 @@ export function apiUrl(path) {
   return `${getApiBaseUrl()}${path}`;
 }
 
-async function request(path, { method = 'GET', body, blob, baseUrl = getApiBaseUrl(), auth = false } = {}) {
+async function request(path, { method = 'GET', body, blob, baseUrl = getApiBaseUrl(), auth = false, token: givenToken } = {}) {
   const headers = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (blob) headers['Content-Type'] = blob.type || 'application/octet-stream';
   // The token goes only where it is needed, so public reading never depends on it.
-  const token = auth ? getToken() : null;
+  const token = givenToken ?? (auth ? getToken() : null);
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
@@ -83,6 +87,8 @@ async function request(path, { method = 'GET', body, blob, baseUrl = getApiBaseU
 export const api = {
   config: () => request('/config'),
   me: () => request('/me', { auth: true }),
+  // A fresh Google sign-in → { token, expiresAt, user }: a session until endsAt (at most a day).
+  startSession: (googleToken, endsAt) => request('/session', { method: 'POST', body: { endsAt }, token: googleToken }),
   listBooks: (params) => request(`/books?${new URLSearchParams(params)}`),
   // { publisher: [...], edition: [...], language: [...] }: values already in use,
   // optionally without one book (the one being edited).

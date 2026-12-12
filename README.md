@@ -53,14 +53,23 @@ my shelves. Its name on the page and as an installed app is **闲人书屋**
 - **Changes need a Google sign-in** from an account listed in `ALLOWED_EMAILS`:
   adding (the **+** button in the top bar), editing and deleting. Those
   controls appear only while one of those accounts is signed in, and disappear
-  by themselves the moment the sign-in expires (about an hour). The server
+  by themselves the moment the sign-in expires (at midnight). The server
   checks every change itself, so hiding them is not the protection.
+- **One sign-in a day**: the sign-in lasts until midnight on your device,
+  even if you close the browser or the app; the first time you open it the
+  next day, sign in again.
 
 How it works: the page signs in with Google Identity Services and gets a Google
-ID token, which it sends as `Authorization: Bearer <token>` on changes. The
-server verifies the token with Google's library (signature, expiry, that it was
-issued for our client ID, verified email) and checks the email against
-`ALLOWED_EMAILS`. The token lasts about an hour; after that, sign in again.
+ID token. The server verifies it with Google's library (signature, expiry, that
+it was issued for our client ID, verified email), checks the email against
+`ALLOWED_EMAILS` and answers with its own session token (`POST /api/session`),
+valid until the next midnight on the device and never more than 24 hours. The
+page keeps it on the device and sends it as `Authorization: Bearer <token>` on
+changes. The session is signed with `SESSION_SECRET` (`openssl rand -hex 32`;
+`deploy/update.sh` adds one to the server's settings); without it every
+restart signs you out. The allowlist is checked on every change, so removing an
+email from `ALLOWED_EMAILS` (and restarting) takes effect at once. *Sign out*
+forgets the session on that device.
 
 To turn it on, create the OAuth client once:
 
@@ -89,6 +98,7 @@ All bodies are JSON. Errors look like
 | `PATCH` | `/api/books/:id` | editor | Change any subset of fields; `null` clears a field |
 | `DELETE` | `/api/books/:id` | editor | Remove a book. `204`, or `404` if it does not exist |
 | `GET` | `/api/me` | signed in | `{ email, name, picture, canEdit }` for the token sent |
+| `POST` | `/api/session` | Google sign-in of an editor | Trades a Google ID token for a session token: `{ endsAt }` (ISO date, normally the next midnight on the device; at most 24 hours ahead) → `201 { token, expiresAt, user }`. A session token is not accepted here: a new day needs a new Google sign-in |
 | `GET` | `/api/config` | anyone | `{ googleClientId, version }`: the page's sign-in button and the server's version |
 | `GET` | `/api/books/:id/cover` | anyone | The cover picture (JPEG, PNG or WebP), or `404` |
 | `PUT` | `/api/books/:id/cover` | editor | Set the cover: send the image itself (`Content-Type: image/jpeg`, `image/png` or `image/webp`, max 2 MB) or JSON `{ "url": ... }` with a cover link from the ISBN lookup. Answers with the book |
@@ -96,8 +106,8 @@ All bodies are JSON. Errors look like
 | `GET` | `/api/isbn/:isbn` | editor | Book details found online for an ISBN (below); `404` if unknown. `?lang=en` (default), `it` or `zh-CN` names the book's language in that language |
 | `GET` | `/api/health` | anyone | `200` if the database is reachable, `503` if not |
 
-"Editor" means `Authorization: Bearer <Google ID token>` of an account in
-`ALLOWED_EMAILS`. Without a token: `401 sign_in_required`; expired or invalid
+"Editor" means `Authorization: Bearer <session token>` (or a Google ID token) of
+an account in `ALLOWED_EMAILS`. Without a token: `401 sign_in_required`; expired or invalid
 token: `401 invalid_token`; another account: `403 not_allowed`.
 
 ### ISBN lookup and covers
@@ -182,8 +192,10 @@ remembered on the device. See
   (*Add a book*, editors only), the language (🌐) and a signed-in editor's
   initial.
 - **Books** (everyone), titled 闲人书屋 in the top bar:
-  - The page opens on the whole catalogue A–Z with a letter index, as a list
-    (grouped by letter) or a grid of covers; books without a cover get a
+  - The page opens on the whole catalogue grouped by the books' language
+    (capitals don't matter; the language with the most books first, books with
+    no language last), each group with its number of books and sorted A–Z by
+    title inside, as a list or a grid of covers; books without a cover get a
     coloured placeholder.
   - One row above it holds three controls, all 36 px tall:
     - the **filter box**, which narrows the list as you type (title, subtitle,
@@ -242,8 +254,7 @@ To add a language: add a block to `MESSAGES` and an entry to `LOCALES` in
 Not translated: the server's own error messages (the page shows its own text
 for each error code, but form-validation details such as "Too big" come from
 the server in English) and book data itself (titles, genres, the language
-field as you typed it). In the A–Z list, titles that don't start with a Latin
-letter (e.g. Chinese ones) are listed under **#**.
+field as you typed it).
 
 ## On your Android phone (installed from Chrome)
 

@@ -17,6 +17,13 @@ KEEP_RELEASES=3
 [[ -f $ENV_FILE ]] || { echo "$ENV_FILE is missing: run setup.sh first (deploy.ps1 -Setup)." >&2; exit 1; }
 
 step() { printf '\n==> %s\n' "$*"; }
+
+# Since 0.12 the editors' daily sessions are signed with SESSION_SECRET: add one
+# to an older settings file, once, so updates don't sign the editors out.
+if ! grep -q '^SESSION_SECRET=' "$ENV_FILE"; then
+  echo "SESSION_SECRET=\"$(openssl rand -hex 32)\"" >> "$ENV_FILE"
+  echo "Added SESSION_SECRET to $ENV_FILE."
+fi
 RELEASE=$APP_DIR/releases/$VERSION-$(date +%Y%m%d-%H%M%S)
 
 # Runs a command in the new release as the app user, with the app's settings.

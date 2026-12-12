@@ -411,13 +411,7 @@ function barChart(groups, rows, { legend = true } = {}) {
   );
 }
 
-// ---------- "Tutti i libri": the whole catalogue, A–Z ----------
-
-/** First letter of a title for the index: accents removed, non-letters under "#". */
-function indexLetter(title) {
-  const first = title.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().charAt(0).toUpperCase();
-  return /[A-Z]/.test(first) ? first : '#';
-}
+// ---------- "Tutti i libri": the whole catalogue, by language ----------
 
 async function fetchAllBooks() {
   const books = [];
@@ -594,52 +588,27 @@ function renderAllBooks() {
   $('count-short').textContent = filtering(f) ? `${books.length}/${total}` : String(total);
   $('all-count').textContent = filtering(f) ? t('filter.count', { n: books.length, total }) : t('all.count', { n: total });
 
-  // By title the books are grouped under their first letter, with the letter index;
-  // any other order is one plain run.
-  const byTitle = f.sort === 'title';
-  const groups = new Map();
-  for (const book of books) {
-    const letter = byTitle ? indexLetter(book.title) : '';
-    if (!groups.has(letter)) groups.set(letter, []);
-    groups.get(letter).push(book);
-  }
-  const letters = [...groups.keys()].sort((a, b) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)));
-  if (f.order === 'desc') letters.reverse();
-
-  $('letter-index').hidden = !byTitle || letters.length < 2;
-  $('letter-index').replaceChildren(
-    ...(byTitle ? letters : []).map((letter) => {
-      const link = el('button', { type: 'button', textContent: letter });
-      link.addEventListener('click', () => $(`letter-${letter}`).scrollIntoView({ behavior: 'smooth' }));
-      return link;
-    }),
-  );
-
   const empty = () => el('p', { className: 'empty muted', textContent: t(total === 0 ? 'all.empty' : 'list.empty') });
   if (books.length === 0) return container.replaceChildren(empty());
 
-  if (state.allView === 'grid') {
-    // One continuous shelf; the letter buttons jump to the first book of each letter.
-    const cards = letters.flatMap((letter) =>
-      groups.get(letter).map((book, i) => {
-        const card = renderCoverCard(book);
-        if (byTitle && i === 0) Object.assign(card, { id: `letter-${letter}`, className: 'letter-anchor' });
-        return card;
-      }),
-    );
-    return container.replaceChildren(el('ul', { className: 'cover-grid' }, ...cards));
-  }
-  if (!byTitle) return container.replaceChildren(el('ul', { className: 'book-list' }, ...books.map(renderBook)));
-  container.replaceChildren(
-    ...letters.map((letter) =>
+  // Grouped by the book's language (capitals don't matter), in the chosen order
+  // inside each group. The languages with the most books in the whole catalogue
+  // come first, so the groups don't move while filtering; no language last.
+  const groups = new Map(valueSeries(state.allBooks, 'language', 'report.noLanguage').map((s) => [s.key, { label: s.label, books: [] }]));
+  for (const book of books) groups.get(languageKey(book))?.books.push(book);
+  const sections = [...groups.values()]
+    .filter((group) => group.books.length)
+    .map((group) =>
       el(
         'section',
-        { className: 'letter-group', id: `letter-${letter}` },
-        el('h3', { textContent: letter }),
-        el('ul', { className: 'book-list' }, ...groups.get(letter).map(renderBook)),
+        { className: 'book-group' },
+        el('h3', {}, group.label, el('span', { className: 'book-group-count', textContent: String(group.books.length) })),
+        state.allView === 'grid'
+          ? el('ul', { className: 'cover-grid' }, ...group.books.map(renderCoverCard))
+          : el('ul', { className: 'book-list' }, ...group.books.map(renderBook)),
       ),
-    ),
-  );
+    );
+  container.replaceChildren(...sections);
 }
 
 setAllView(state.allView);
@@ -1210,7 +1179,7 @@ function expireSession() {
   showBanner(t('session.expired'));
 }
 
-// Hide the editor controls the moment the Google sign-in expires (about an hour).
+// Hide the editor controls the moment the session expires (at midnight).
 function scheduleExpiry() {
   clearTimeout(auth.expiryTimer);
   if (!auth.user) return;
@@ -1240,18 +1209,20 @@ function loadGoogleScript() {
   return auth.gis;
 }
 
+/** The next midnight on this device: the session lasts until then, so one sign-in a day is enough. */
+function nextMidnight() {
+  const midnight = new Date();
+  midnight.setHours(24, 0, 0, 0);
+  return midnight.toISOString();
+}
+
 async function onGoogleCredential(response) {
   const status = $('signin-status');
-  setToken(response.credential);
   status.textContent = t('signin.checking');
   try {
-    const user = await api.me();
-    if (!user.canEdit) {
-      setToken(null);
-      applyUser(null);
-      status.textContent = t('signin.notAllowed', { email: user.email });
-      return;
-    }
+    // The Google token lasts an hour; trade it for a session until midnight.
+    const { token, user } = await api.startSession(response.credential, nextMidnight());
+    setToken(token);
     applyUser(user);
     $('signin-dialog').close();
     showBanner(t('banner.signedIn', { email: user.email }), 'success');

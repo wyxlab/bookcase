@@ -20,6 +20,7 @@ const app = createApp({
     verifyToken: env.GOOGLE_CLIENT_ID.length ? googleTokenVerifier(env.GOOGLE_CLIENT_ID) : undefined,
     allowedEmails: env.ALLOWED_EMAILS,
     webClientId: env.GOOGLE_CLIENT_ID[0],
+    sessionSecret: env.SESSION_SECRET,
   },
 });
 
@@ -27,6 +28,8 @@ if (!env.GOOGLE_CLIENT_ID.length) {
   console.warn('GOOGLE_CLIENT_ID is not set: sign-in is off, so books can be read but not added, edited or deleted.');
 } else if (!env.ALLOWED_EMAILS.length) {
   console.warn('ALLOWED_EMAILS is empty: nobody can add, edit or delete books.');
+} else if (!env.SESSION_SECRET) {
+  console.warn('SESSION_SECRET is not set: editors are signed out whenever the server restarts.');
 }
 
 const onListening = () => console.log(`Bookcase is listening at http://${env.HOST ?? 'localhost'}:${env.PORT}`);

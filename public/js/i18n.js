@@ -68,7 +68,6 @@ const en = {
 
   'all.showGrid': 'Show covers',
   'all.showList': 'Show as a list',
-  'all.index': 'Alphabetical index',
   'all.count': ({ n }) => (n === 1 ? '1 book in the library' : `${n} books in the library`),
   'all.empty': 'The library is empty.',
 
@@ -231,7 +230,6 @@ const it = {
 
   'all.showGrid': 'Mostra le copertine',
   'all.showList': 'Mostra come elenco',
-  'all.index': 'Indice alfabetico',
   'all.count': ({ n }) => (n === 1 ? '1 libro in libreria' : `${n} libri in libreria`),
   'all.empty': 'La libreria è vuota.',
 
@@ -394,7 +392,6 @@ const zhCN = {
 
   'all.showGrid': '显示封面',
   'all.showList': '以列表显示',
-  'all.index': '字母索引',
   'all.count': ({ n }) => `书库中共有 ${n} 本书`,
   'all.empty': '书库是空的。',
 

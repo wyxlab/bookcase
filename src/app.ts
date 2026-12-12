@@ -23,6 +23,8 @@ export interface AppDeps {
     allowedEmails: string[];
     /** OAuth client ID the web page signs in with; sent to the page by /api/config. */
     webClientId?: string;
+    /** Signs the daily sessions (POST /api/session); random, so sessions end on restart, when not given. */
+    sessionSecret?: string;
   };
 }
 
@@ -39,7 +41,7 @@ export function createApp({
 }: AppDeps) {
   const app = express();
   app.disable('x-powered-by');
-  const { requireEditor, me } = createAuth(auth);
+  const { requireEditor, me, startSession } = createAuth(auth);
 
   app.use('/api', cors(corsOrigins), express.json({ limit: '100kb' }));
 
@@ -58,6 +60,7 @@ export function createApp({
     });
   });
   app.get('/api/me', me);
+  app.post('/api/session', startSession);
   app.use('/api/books', booksRouter({ books, requireEditor, fetchCover }));
   app.use('/api/isbn', isbnLookupRouter(isbnLookup, requireEditor));
   app.use('/api', notFoundHandler);
