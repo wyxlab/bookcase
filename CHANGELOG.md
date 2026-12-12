@@ -6,6 +6,15 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-12
+
+### Changed
+
+- Book list order: books with the same title are ordered by subtitle (the one without a subtitle first) and then by date added, oldest first. The same applies when the list is sorted by author or year and two books are equal, and to `GET /api/books`.
+- Reports: one report at a time, chosen with tabs at the top (Language and year, Publisher, Author, Title); the last one you opened stays chosen.
+- Reports show only their chart; the tables are gone. Each bar is a button: tap, hover or focus it (screen readers read it) for its figures. Under each chart, the number of books in total.
+- With more than 20 names the publisher, author and title charts show the first 20 and a *Show all* button.
+
 ## [0.10.0] - 2026-12-12
 
 ### Added
@@ -187,7 +196,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/wyxlab/bookcase/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/wyxlab/bookcase/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/wyxlab/bookcase/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/wyxlab/bookcase/compare/v0.8.0...v0.8.1

@@ -54,6 +54,12 @@ const SORT_EXPRESSIONS: Record<BookListQuery['sort'], string> = {
   createdAt: 'created_at',
 };
 
+/**
+ * After the chosen sort: by title, then books with the same title by subtitle
+ * (the one without a subtitle first) and by date added, oldest first.
+ */
+const TIE_BREAK = 'lower(title) ASC, subtitle IS NOT NULL, lower(subtitle) ASC, created_at ASC, id ASC';
+
 interface BookRow {
   id: number;
   title: string;
@@ -142,7 +148,7 @@ export function buildListQuery(query: BookListQuery): { where: string; orderBy: 
   const direction = query.order === 'desc' ? 'DESC' : 'ASC';
   return {
     where: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '',
-    orderBy: `ORDER BY ${SORT_EXPRESSIONS[query.sort]} ${direction} NULLS LAST, id ${direction}`,
+    orderBy: `ORDER BY ${SORT_EXPRESSIONS[query.sort]} ${direction} NULLS LAST, ${TIE_BREAK}`,
     params,
   };
 }

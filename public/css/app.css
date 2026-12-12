@@ -515,24 +515,27 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
-.report + .report { margin-top: 1.25rem; }
 .report h2 { margin-bottom: 0.25rem; }
 .report-note { margin: 0 0 1rem; font-size: 0.85rem; }
-.report-scroll { overflow-x: auto; }
-.report-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.report-table th, .report-table td {
-  padding: 0.45rem 0.6rem;
-  text-align: right;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
+.report-total { margin: 0.9rem 0 0; font-size: 0.85rem; font-weight: 600; }
+.report-more { margin-top: 0.6rem; }
+
+/* Report tabs: all in view, on a second line when they don't fit on one. */
+.report-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+.report-tabs [role="tab"] {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
 }
-.report-table th:first-child { text-align: left; }
-.report-table thead th { font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: normal; word-break: keep-all; vertical-align: bottom; }
-/* In a wide table the year stays in view while the languages scroll sideways. */
-.report-table th:first-child { position: sticky; left: 0; background: var(--surface); }
-.report-table tbody th { font-weight: 500; }
-.report-table td.zero { color: var(--muted); }
-.report-table tfoot th, .report-table tfoot td { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
+.report-tabs [role="tab"][aria-selected="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
 
 /* Report chart: horizontal stacked bars. Series colours are checked for
    colour-blind separation in both themes; the table keeps the exact numbers. */
@@ -563,18 +566,29 @@ button.danger-solid { background: var(--danger); border-color: var(--danger); co
 .chart .none { background: var(--s-none); }
 /* One label column for all the bars (as wide as the longest name, at most 40%),
    so every bar starts at the same place. */
-.chart-rows { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 0; }
+.chart-rows { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 0; }
+/* Each bar is a button: tap, hover or focus it for its figures. */
 .chart-row {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
   gap: 0.6rem;
-  padding: 2px 0;
-  cursor: default;
+  width: 100%;
+  min-height: 30px; /* bars close together, still easy to tap */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   transition: opacity 0.15s;
 }
 .chart-row.dim { opacity: 0.45; }
+.chart-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chart-label {
   min-width: 3.2rem;
   overflow: hidden;

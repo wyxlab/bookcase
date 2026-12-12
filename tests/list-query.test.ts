@@ -9,7 +9,9 @@ describe('buildListQuery', () => {
     const q = buildListQuery(query());
     expect(q.where).toBe('');
     expect(q.params).toEqual([]);
-    expect(q.orderBy).toBe('ORDER BY lower(title) ASC NULLS LAST, id ASC');
+    expect(q.orderBy).toBe(
+      'ORDER BY lower(title) ASC NULLS LAST, lower(title) ASC, subtitle IS NOT NULL, lower(subtitle) ASC, created_at ASC, id ASC',
+    );
   });
 
   it('binds every filter value as a parameter', () => {
@@ -47,7 +49,14 @@ describe('buildListQuery', () => {
 
   it('maps sort keys to fixed SQL expressions', () => {
     expect(buildListQuery(query({ sort: 'year', order: 'desc' })).orderBy).toBe(
-      'ORDER BY publication_year DESC NULLS LAST, id DESC',
+      'ORDER BY publication_year DESC NULLS LAST, lower(title) ASC, subtitle IS NOT NULL, lower(subtitle) ASC, created_at ASC, id ASC',
+    );
+  });
+
+  it('orders books with the same title by subtitle, then by date added', () => {
+    // Whatever the direction: no subtitle first, then by subtitle, then oldest first.
+    expect(buildListQuery(query({ sort: 'title', order: 'desc' })).orderBy).toBe(
+      'ORDER BY lower(title) DESC NULLS LAST, lower(title) ASC, subtitle IS NOT NULL, lower(subtitle) ASC, created_at ASC, id ASC',
     );
   });
 

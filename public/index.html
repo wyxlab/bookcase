@@ -180,24 +180,31 @@
 
     <!-- Reports: figures computed from the whole catalogue -->
     <section id="view-reports" hidden>
-      <article class="report" aria-labelledby="report-lang-year-title">
-        <h2 id="report-lang-year-title" data-i18n="report.langYear.title">Books by language and year</h2>
-        <p class="report-note muted" data-i18n="report.langYear.note">By year of publication.</p>
+      <!-- One report at a time: the tabs choose which. -->
+      <div class="report-tabs" role="tablist" aria-label="Reports" data-i18n-attr="aria-label:nav.reports">
+        <button type="button" role="tab" id="tab-lang-year" aria-controls="panel-lang-year" aria-selected="true" tabindex="0" data-report="lang-year" data-i18n="report.tab.langYear">Language and year</button>
+        <button type="button" role="tab" id="tab-publisher" aria-controls="panel-publisher" aria-selected="false" tabindex="-1" data-report="publisher" data-i18n="field.publisher">Publisher</button>
+        <button type="button" role="tab" id="tab-author" aria-controls="panel-author" aria-selected="false" tabindex="-1" data-report="author" data-i18n="field.author">Author</button>
+        <button type="button" role="tab" id="tab-title" aria-controls="panel-title" aria-selected="false" tabindex="-1" data-report="title" data-i18n="field.title">Title</button>
+      </div>
+      <article class="report" id="panel-lang-year" role="tabpanel" aria-labelledby="tab-lang-year">
+        <h2 data-i18n="report.langYear.title"></h2>
+        <p class="report-note muted" data-i18n="report.langYear.note"></p>
         <div id="report-lang-year" class="report-body"></div>
       </article>
-      <article class="report" aria-labelledby="report-publisher-title">
-        <h2 id="report-publisher-title" data-i18n="report.publisher.title">Books by publisher</h2>
-        <p class="report-note muted" data-i18n="report.publisher.note">Capitals don't matter.</p>
+      <article class="report" id="panel-publisher" role="tabpanel" aria-labelledby="tab-publisher" hidden>
+        <h2 data-i18n="report.publisher.title"></h2>
+        <p class="report-note muted" data-i18n="report.publisher.note"></p>
         <div id="report-publisher" class="report-body"></div>
       </article>
-      <article class="report" aria-labelledby="report-author-title">
-        <h2 id="report-author-title" data-i18n="report.author.title">Books by author</h2>
-        <p class="report-note muted" data-i18n="report.author.note">A book with more authors counts for each of them.</p>
+      <article class="report" id="panel-author" role="tabpanel" aria-labelledby="tab-author" hidden>
+        <h2 data-i18n="report.author.title"></h2>
+        <p class="report-note muted" data-i18n="report.author.note"></p>
         <div id="report-author" class="report-body"></div>
       </article>
-      <article class="report" aria-labelledby="report-title-title">
-        <h2 id="report-title-title" data-i18n="report.title.title">Books by title</h2>
-        <p class="report-note muted" data-i18n="report.title.note">Books with the same title: copies, editions.</p>
+      <article class="report" id="panel-title" role="tabpanel" aria-labelledby="tab-title" hidden>
+        <h2 data-i18n="report.title.title"></h2>
+        <p class="report-note muted" data-i18n="report.title.note"></p>
         <div id="report-title" class="report-body"></div>
       </article>
     </section>

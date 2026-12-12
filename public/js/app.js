@@ -224,32 +224,64 @@ function renderReports() {
   const books = state.reportBooks;
   if (!books) return;
   renderLanguageYearReport(books);
-  renderCountReport($('report-publisher'), books, 'field.publisher', valueSeries(books, 'publisher', 'report.noPublisher'));
+  renderCountReport('publisher', books, valueSeries(books, 'publisher', 'report.noPublisher'));
   renderCountReport(
-    $('report-author'),
+    'author',
     books,
-    'field.author',
     countSeries(
       books.map((book) => book.authors),
       'report.noAuthor',
     ),
   );
-  renderCountReport($('report-title'), books, 'field.title', valueSeries(books, 'title', 'report.noTitle'));
+  renderCountReport('title', books, valueSeries(books, 'title', 'report.noTitle'));
 }
 
-/** The chart of a count report shows this many bars at most; the table has every row. */
+// One report at a time, chosen with the tabs; the last one chosen is remembered.
+const REPORTS = ['lang-year', 'publisher', 'author', 'title'];
+const REPORT_KEY = 'bookcase.report';
+
+function showReport(name, { focus = false } = {}) {
+  for (const report of REPORTS) {
+    const tab = $(`tab-${report}`);
+    const selected = report === name;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(`panel-${report}`).hidden = !selected;
+    if (selected && focus) tab.focus();
+  }
+  localStorage.setItem(REPORT_KEY, name);
+}
+
+for (const report of REPORTS) $(`tab-${report}`).addEventListener('click', () => showReport(report));
+// Arrow keys move between the tabs, as in any tab list.
+document.querySelector('.report-tabs').addEventListener('keydown', (event) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  const current = REPORTS.findIndex((report) => $(`tab-${report}`).getAttribute('aria-selected') === 'true');
+  let next = null;
+  if (step) next = (current + step + REPORTS.length) % REPORTS.length;
+  if (event.key === 'Home') next = 0;
+  if (event.key === 'End') next = REPORTS.length - 1;
+  if (next === null) return;
+  event.preventDefault();
+  showReport(REPORTS[next], { focus: true });
+});
+showReport(REPORTS.includes(localStorage.getItem(REPORT_KEY)) ? localStorage.getItem(REPORT_KEY) : REPORTS[0]);
+
+/** The publisher, author and title charts show this many bars until "Show all". */
 const CHART_ROWS = 20;
+/** The count reports showing all their bars. */
+const expandedReports = new Set();
 
 /**
- * Books per value (publisher, author, title): a bar chart and a table, most
- * books first, no value last, and the number of books at the bottom.
+ * Books per value (publisher, author, title): a bar chart, most books first,
+ * no value last (grey), and the number of books under it.
  */
-function renderCountReport(container, books, headingKey, series) {
+function renderCountReport(name, books, series) {
+  const container = $(`report-${name}`);
   if (!books.length) {
     container.replaceChildren(el('p', { className: 'empty muted', textContent: t('all.empty') }));
     return;
   }
-  const row = (label, n) => el('tr', {}, el('th', { scope: 'row', textContent: label }), el('td', { textContent: String(n) }));
   // One colour: each bar's name says what it counts; "none" is grey.
   const groups = [
     { label: t('report.books'), color: 's1' },
@@ -257,22 +289,30 @@ function renderCountReport(container, books, headingKey, series) {
   ];
   const named = series.filter((s) => s.key);
   const none = series.filter((s) => !s.key);
-  const charted = [...named.slice(0, CHART_ROWS), ...none];
+  const long = named.length > CHART_ROWS;
+  const expanded = expandedReports.has(name);
+  const charted = [...(long && !expanded ? named.slice(0, CHART_ROWS) : named), ...none];
   const chartRows = charted.map((s) => ({ label: s.label, counts: s.key ? [s.total, 0] : [0, s.total], tip: `${s.label}: ${s.total}` }));
+  const more = long
+    ? el('button', {
+        type: 'button',
+        className: 'link-btn report-more',
+        textContent: expanded ? t('report.showFewer', { n: CHART_ROWS }) : t('report.showAll', { n: named.length }),
+        onclick: () => {
+          if (expanded) expandedReports.delete(name);
+          else expandedReports.add(name);
+          renderCountReport(name, books, series);
+        },
+      })
+    : null;
   container.replaceChildren(
     barChart(groups, chartRows, { legend: false }),
-    named.length > CHART_ROWS ? el('p', { className: 'report-note muted', textContent: t('report.chartTop', { n: CHART_ROWS, total: named.length }) }) : null,
-    el(
-      'table',
-      { className: 'report-table' },
-      el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: t(headingKey) }), el('th', { scope: 'col', textContent: t('report.books') }))),
-      el('tbody', {}, ...series.map((s) => row(s.label, s.total))),
-      el('tfoot', {}, row(t('report.total'), books.length)),
-    ),
+    more,
+    el('p', { className: 'report-total', textContent: t('report.totalBooks', { n: books.length }) }),
   );
 }
 
-/** Books per year of publication and language, with totals. Newest year first; no year last. */
+/** Books per year of publication and language. Newest year first; no year last. */
 function renderLanguageYearReport(books) {
   const container = $('report-lang-year');
   if (!books.length) {
@@ -289,7 +329,6 @@ function renderLanguageYearReport(books) {
   }
   const years = [...byYear.keys()].sort((a, b) => (a === null ? 1 : b === null ? -1 : b - a));
   const label = (year) => (year === null ? t('report.noYear') : String(year));
-  const sum = (counts) => [...counts.values()].reduce((a, b) => a + b, 0);
 
   // Chart groups: each language in its own colour, in order; the least used
   // share the last colour when there are too many; "no language" is grey.
@@ -303,34 +342,17 @@ function renderLanguageYearReport(books) {
     const counts = byYear.get(year);
     return { label: label(year), counts: groups.map((g) => g.keys.reduce((n, k) => n + (counts.get(k) ?? 0), 0)) };
   });
-
-  // The table: one column per language, every one of them.
-  const number = (n) => el('td', { className: n ? '' : 'zero', textContent: n ? String(n) : '–' });
-  const row = (cell, counts) =>
-    el('tr', {}, el('th', { scope: 'row', textContent: cell }), ...series.map((s) => number(counts.get(s.key) ?? 0)), number(sum(counts)));
-  const head = (text) => el('th', { scope: 'col', textContent: text });
-  const totals = new Map(series.map((s) => [s.key, s.total]));
   container.replaceChildren(
     barChart(groups, chartRows),
-    el(
-      'div',
-      { className: 'report-scroll' },
-      el(
-        'table',
-        { className: 'report-table' },
-        el('thead', {}, el('tr', {}, head(t('field.year')), ...series.map((s) => head(s.label)), head(t('report.total')))),
-        el('tbody', {}, ...years.map((year) => row(label(year), byYear.get(year)))),
-        el('tfoot', {}, row(t('report.total'), totals)),
-      ),
-    ),
+    el('p', { className: 'report-total', textContent: t('report.totalBooks', { n: books.length }) }),
   );
 }
 
 /**
  * Horizontal bars, one per row ({ label, counts, tip? }), stacked with a
- * segment per group ({ label, color }) and the row's total at the end, in the
- * order of the report's table, which stays as the exact view (and the one
- * screen readers get). Hover or tap a bar for its figures. Every report has one.
+ * segment per group ({ label, color }) and the row's total at the end. Each
+ * bar is a button: hover, tap or focus it for its figures, which are also its
+ * name for screen readers. Every report has one.
  */
 function barChart(groups, rows, { legend = true } = {}) {
   const max = Math.max(...rows.map((r) => r.counts.reduce((a, b) => a + b, 0)));
@@ -342,12 +364,13 @@ function barChart(groups, rows, { legend = true } = {}) {
     ].join(' · ');
   const bars = rows.map((r) => {
     const total = r.counts.reduce((a, b) => a + b, 0);
+    const text = r.tip ?? `${r.label}: ${tipText(r, total)}`;
     const segments = groups.map((g, i) =>
       r.counts[i] ? el('span', { className: `chart-seg ${g.color}`, style: `flex-grow:${r.counts[i]}` }) : null,
     );
     const row = el(
-      'div',
-      { className: 'chart-row' },
+      'button',
+      { type: 'button', className: 'chart-row', ariaLabel: text },
       el('span', { className: 'chart-label', textContent: r.label }),
       el(
         'span',
@@ -358,26 +381,32 @@ function barChart(groups, rows, { legend = true } = {}) {
     );
     const show = () => {
       for (const other of bars) other.classList.toggle('dim', other !== row);
-      tip.textContent = r.tip ?? `${r.label}: ${tipText(r, total)}`;
+      tip.textContent = text;
       tip.hidden = false;
     };
     row.addEventListener('pointerenter', show);
     row.addEventListener('click', show);
+    row.addEventListener('focus', show);
     return row;
   });
   const chart = el('div', { className: 'chart-rows' }, ...bars);
-  chart.addEventListener('pointerleave', (event) => {
-    if (event.pointerType !== 'mouse') return; // on touch the last tapped row stays
+  const clear = () => {
     for (const row of bars) row.classList.remove('dim');
     tip.hidden = true;
+  };
+  chart.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse' && !chart.contains(document.activeElement)) clear(); // on touch the last tapped bar stays
+  });
+  chart.addEventListener('focusout', (event) => {
+    if (!chart.contains(event.relatedTarget)) clear();
   });
   const key = (g) => el('span', { className: 'chart-key' }, el('span', { className: `chart-swatch ${g.color}` }), g.label);
   return el(
     'figure',
     { className: 'chart' },
-    legend ? el('div', { className: 'chart-legend' }, ...groups.map(key)) : null,
-    // The table below gives the same figures to screen readers.
-    el('div', { ariaHidden: 'true' }, chart),
+    // The colours' names; each bar's own name says them too.
+    legend ? el('div', { className: 'chart-legend', ariaHidden: 'true' }, ...groups.map(key)) : null,
+    chart,
     tip,
   );
 }
@@ -524,9 +553,20 @@ function matches(book, f) {
   return true;
 }
 
-/** Sorted copy; books without the sort value (no author, no year) go last either way. */
+/**
+ * Sorted copy; books without the sort value (no author, no year) go last either
+ * way. Equal values are ordered by title; books with the same title by
+ * subtitle (the one without a subtitle first) and then by date added, oldest
+ * first, whatever the direction.
+ */
 function sortBooks(books, f) {
   const collator = new Intl.Collator(getLocale(), { sensitivity: 'base', numeric: true });
+  const sameTitle = (a, b) =>
+    Boolean(a.subtitle) - Boolean(b.subtitle) ||
+    collator.compare(a.subtitle ?? '', b.subtitle ?? '') ||
+    Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
+    a.id - b.id;
+  const byTitle = (a, b) => collator.compare(a.title, b.title) || sameTitle(a, b);
   const key = {
     title: (b) => b.title,
     author: (b) => b.authors[0] ?? null,
@@ -537,9 +577,9 @@ function sortBooks(books, f) {
   return [...books].sort((a, b) => {
     const x = key(a);
     const y = key(b);
-    if (x === null || y === null) return x === y ? collator.compare(a.title, b.title) : x === null ? 1 : -1;
+    if (x === null || y === null) return x === y ? byTitle(a, b) : x === null ? 1 : -1;
     const order = typeof x === 'number' ? x - y : collator.compare(String(x), String(y));
-    return order * direction || collator.compare(a.title, b.title);
+    return order * direction || byTitle(a, b);
   });
 }
 
