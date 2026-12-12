@@ -165,25 +165,45 @@ const valueKey = (book, field) => book[field]?.trim().toLowerCase() ?? '';
 const languageKey = (book) => valueKey(book, 'language');
 
 /**
- * Every value of a text field in the books (language, publisher), each on its
- * own: capitals don't matter, and the most used spelling names it. Most books
- * first; the books with no value last, named by the noneKey translation.
+ * Every value of a text field in the books (language, publisher, title), each
+ * on its own: capitals don't matter, and the most used spelling names it. Most
+ * books first; the books with no value last, named by the noneKey translation.
  */
 function valueSeries(books, field, noneKey) {
+  return countSeries(
+    books.map((book) => [book[field] ?? '']),
+    noneKey,
+  );
+}
+
+/**
+ * Like valueSeries, from each book's list of values (a book's authors): a book
+ * counts once for each of its values, and once as "none" when it has none.
+ */
+function countSeries(valuesPerBook, noneKey) {
   const byKey = new Map();
-  for (const book of books) {
-    const key = valueKey(book, field);
-    const spelling = book[field]?.trim() ?? '';
+  const add = (spelling) => {
+    const key = spelling.toLowerCase();
     if (!byKey.has(key)) byKey.set(key, { key, total: 0, spellings: new Map() });
     const entry = byKey.get(key);
     entry.total += 1;
     entry.spellings.set(spelling, (entry.spellings.get(spelling) ?? 0) + 1);
+  };
+  for (const values of valuesPerBook) {
+    const spellings = values.map((v) => v.trim()).filter(Boolean);
+    const seen = new Set();
+    for (const spelling of spellings) {
+      if (seen.has(spelling.toLowerCase())) continue; // the same name twice in one book
+      seen.add(spelling.toLowerCase());
+      add(spelling);
+    }
+    if (!spellings.length) add('');
   }
   const name = (entry) =>
     [...entry.spellings].sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1))[0][0];
   return [...byKey.values()]
     .map((entry) => ({ key: entry.key, total: entry.total, label: entry.key ? name(entry) : t(noneKey) }))
-    .sort((a, b) => (a.key === '') - (b.key === '') || b.total - a.total || a.label.localeCompare(b.label));
+    .sort((a, b) => (a.key === '') - (b.key === '') || b.total - a.total || a.label.localeCompare(b.label, undefined, { numeric: true }));
 }
 
 /** Every book, read again each time the section opens, so the figures are current. */
@@ -201,32 +221,51 @@ async function loadReports() {
 }
 
 function renderReports() {
-  if (!state.reportBooks) return;
-  renderLanguageYearReport(state.reportBooks);
-  renderPublisherReport(state.reportBooks);
+  const books = state.reportBooks;
+  if (!books) return;
+  renderLanguageYearReport(books);
+  renderCountReport($('report-publisher'), books, 'field.publisher', valueSeries(books, 'publisher', 'report.noPublisher'));
+  renderCountReport(
+    $('report-author'),
+    books,
+    'field.author',
+    countSeries(
+      books.map((book) => book.authors),
+      'report.noAuthor',
+    ),
+  );
+  renderCountReport($('report-title'), books, 'field.title', valueSeries(books, 'title', 'report.noTitle'));
 }
 
-/** Books per publisher: most books first, no publisher last, with the total. */
-function renderPublisherReport(books) {
-  const container = $('report-publisher');
+/** The chart of a count report shows this many bars at most; the table has every row. */
+const CHART_ROWS = 20;
+
+/**
+ * Books per value (publisher, author, title): a bar chart and a table, most
+ * books first, no value last, and the number of books at the bottom.
+ */
+function renderCountReport(container, books, headingKey, series) {
   if (!books.length) {
     container.replaceChildren(el('p', { className: 'empty muted', textContent: t('all.empty') }));
     return;
   }
-  const series = valueSeries(books, 'publisher', 'report.noPublisher');
   const row = (label, n) => el('tr', {}, el('th', { scope: 'row', textContent: label }), el('td', { textContent: String(n) }));
-  // One colour: the bar's name says which publisher; "no publisher" is grey.
+  // One colour: each bar's name says what it counts; "none" is grey.
   const groups = [
     { label: t('report.books'), color: 's1' },
-    { label: t('report.noPublisher'), color: 'none' },
+    { label: '', color: 'none' },
   ];
-  const chartRows = series.map((s) => ({ label: s.label, counts: s.key ? [s.total, 0] : [0, s.total], tip: `${s.label}: ${s.total}` }));
+  const named = series.filter((s) => s.key);
+  const none = series.filter((s) => !s.key);
+  const charted = [...named.slice(0, CHART_ROWS), ...none];
+  const chartRows = charted.map((s) => ({ label: s.label, counts: s.key ? [s.total, 0] : [0, s.total], tip: `${s.label}: ${s.total}` }));
   container.replaceChildren(
     barChart(groups, chartRows, { legend: false }),
+    named.length > CHART_ROWS ? el('p', { className: 'report-note muted', textContent: t('report.chartTop', { n: CHART_ROWS, total: named.length }) }) : null,
     el(
       'table',
       { className: 'report-table' },
-      el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: t('field.publisher') }), el('th', { scope: 'col', textContent: t('report.books') }))),
+      el('thead', {}, el('tr', {}, el('th', { scope: 'col', textContent: t(headingKey) }), el('th', { scope: 'col', textContent: t('report.books') }))),
       el('tbody', {}, ...series.map((s) => row(s.label, s.total))),
       el('tfoot', {}, row(t('report.total'), books.length)),
     ),

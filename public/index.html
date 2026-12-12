@@ -62,7 +62,8 @@
           <source srcset="brand/wyxlab-wordmark-dark.svg" media="(prefers-color-scheme: dark)">
           <img src="brand/wyxlab-wordmark.svg" alt="WyxLab" width="72" height="29">
         </picture>
-        <span class="drawer-appname">Bookshelf</span>
+        <!-- The application's name is "Bookshelv", spelled so on purpose: never "correct" it (see CLAUDE.md). -->
+        <span class="drawer-appname">Bookshelv</span>
         <span id="app-version" class="drawer-version"></span>
       </div>
     </div>
@@ -188,6 +189,16 @@
         <h2 id="report-publisher-title" data-i18n="report.publisher.title">Books by publisher</h2>
         <p class="report-note muted" data-i18n="report.publisher.note">Capitals don't matter.</p>
         <div id="report-publisher" class="report-body"></div>
+      </article>
+      <article class="report" aria-labelledby="report-author-title">
+        <h2 id="report-author-title" data-i18n="report.author.title">Books by author</h2>
+        <p class="report-note muted" data-i18n="report.author.note">A book with more authors counts for each of them.</p>
+        <div id="report-author" class="report-body"></div>
+      </article>
+      <article class="report" aria-labelledby="report-title-title">
+        <h2 id="report-title-title" data-i18n="report.title.title">Books by title</h2>
+        <p class="report-note muted" data-i18n="report.title.note">Books with the same title: copies, editions.</p>
+        <div id="report-title" class="report-body"></div>
       </article>
     </section>
   </main>

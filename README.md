@@ -245,7 +245,22 @@ the server in English) and book data itself (titles, genres, the language
 field as you typed it). In the A–Z list, titles that don't start with a Latin
 letter (e.g. Chinese ones) are listed under **#**.
 
-## Android app
+## On your Android phone (installed from Chrome)
+
+The simplest way to have the catalogue as an app on your own phone: install the
+web page from Chrome. Nothing goes through the Play Store, so only the phones
+you install it on have it. It opens full screen with its own icon, Google
+sign-in works (it is Chrome underneath), and every new version on the server
+reaches the phone by itself.
+
+1. On the phone, open `https://<your address>` in **Chrome**.
+2. Menu **⋮** → **Add to home screen** (or **Install app**) → **Install**.
+3. Open **闲人书屋** from the home screen and sign in once with Google.
+
+To remove it, long-press the icon → **Uninstall**. After a server update, close
+and reopen the app (or pull down to reload) to get the new version.
+
+## Android app (Capacitor)
 
 The same `public/` folder is packaged as an Android app with
 [Capacitor](https://capacitorjs.com/). The app contains only the frontend; the

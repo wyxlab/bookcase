@@ -6,6 +6,19 @@ All notable changes to bookcase. The format follows
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-12
+
+### Added
+
+- *Books by author* report: how many books each author has; a book with more authors counts for each of them.
+- *Books by title* report: how many books share each title (copies, editions).
+- Both have a bar chart and a table, like the publisher report; capitals don't matter. When there are more than 20 names, the chart shows the first 20 and the table all of them (the publisher report too).
+- Home-screen icons (PNG, including a maskable one) in the web app manifest, so Chrome on Android installs the page as an app with its own icon. README: how to install it on your phone.
+
+### Fixed
+
+- The application name at the bottom of the menu is "Bookshelv" again. The spelling is intentional: it is the app's name, not a typo, and a test now keeps it.
+
 ## [0.9.0] - 2026-12-08
 
 ### Added
@@ -174,7 +187,8 @@ First tracked version.
 - Minimal white style with dark mode.
 - Version shown at the bottom of the menu.
 
-[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/wyxlab/bookcase/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/wyxlab/bookcase/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/wyxlab/bookcase/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/wyxlab/bookcase/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/wyxlab/bookcase/compare/v0.7.2...v0.8.0
